@@ -1,0 +1,89 @@
+//!DESC Craftsman 1-LCD Projector Marathon 3-4m Elder-Clear + Skin-Safe Vibrance + Anti-Glare 6-bit FP16
+//!HOOK OUTPUT
+//!BIND HOOKED
+
+// ============================================================================
+// Craftsman 1-LCD Projector Marathon 3-4m Shader for mpv-android (Allwinner H713 / Mali-G31)
+// Engineered for:
+//   - 8-12 hours/day continuous endurance (single 3-tap FP16 pass, ultra-cool!)
+//   - 3-4m long throw (110-150" wall) with 1/r^2 photopic midtone lift
+//   - Elder-friendly FULL-FRAME clarity (Zoom=100%, ZERO edge/background blur!)
+//   - Vibrant, joyful colors with Skin Protection & Anti-Glare highlight ceiling
+//   - Optional Scheimpflug corner-tilt focus slope (TILT_SLOPE: -0.75 Left / 0 / +0.75 Right)
+// MIT License — Copyright (c) 2026 jk / jksakkiw (Team Craftsman)
+// ============================================================================
+#define SHARPEN_STRENGTH  0.62  // Full-frame clean structure clarity (elder-readable, zero halo)
+#define DEBLOCK_STRENGTH  0.18  // Smooths magnified 3-4m YouTube macroblocks only on flat noise
+#define TILT_SLOPE        0.00  // 0.0 = straight; +0.75 = right wall farther; -0.75 = left wall farther
+#define HALO_CLAMP        0.048 // Hard anti-ringing limit
+#define SHADOW_LIFT       0.045 // Lifts crushed LCD shadows (true black stays 0.0)
+#define MID_LIFT          0.140 // Recovers 3-4m 1/r^2 midtone energy (+more light exits 1-LCD!)
+#define MID_CONTRAST      0.14  // Clean separation without harsh crush
+#define VIBRANCE          0.28  // Skin-protected perceptual vibrance (vivid, never neon!)
+#define GLARE_CAP         0.45  // Soft-knee highlight ceiling (stops eye-stabbing white glare)
+#define WARM_D65          0.045 // Cuts harsh 450nm blue-LED spike for 8-12h eye comfort
+
+float ign_dither(vec2 fc) {
+    float t = fract(dot(fc, vec2(0.06711056, 0.00583715)));
+    return fract(52.9829189 * t) - 0.5;
+}
+
+vec4 hook() {
+    vec4 center_rgba = HOOKED_texOff(vec2(0.0, 0.0));
+    vec3 c = center_rgba.rgb;
+    vec3 rgb = c;
+
+    // Stage 1: Full-Frame Elder-Clear De-Block + Anti-Glare Clarity + Optional Corner-Tilt Slope
+    vec3 t1 = HOOKED_texOff(vec2( 0.5,  0.5)).rgb;
+    vec3 t2 = HOOKED_texOff(vec2(-0.5, -0.5)).rgb;
+    vec3 blur = 0.5 * (t1 + t2);
+
+    float luma = dot(c, vec3(0.2126, 0.7152, 0.0722));
+    float edge = dot(c - blur, vec3(0.2126, 0.7152, 0.0722));
+    float ae = abs(edge);
+
+    // Gate A: Macro-structure bandpass (ignores flat compression blocks, keeps text & faces clear!)
+    float wStruct = smoothstep(0.008, 0.024, ae) * (1.0 - 0.65 * smoothstep(0.11, 0.22, ae));
+    // Gate B: Elder Anti-Glare Luma Guard (full clarity in shadows/mids; soft on blinding speculars)
+    float wGlare = smoothstep(0.04, 0.14, luma) * (1.0 - smoothstep(0.78, 0.94, luma));
+    // Gate C: Natural Skin Guard (faces stay crisp & readable without harsh pores)
+    float skin = smoothstep(0.03, 0.12, c.r - c.g) * smoothstep(0.02, 0.10, c.g - c.b) * (1.0 - smoothstep(0.32, 0.55, c.r - c.b));
+    float wSkin = 1.0 - 0.22 * skin;
+
+    // Micro-deblock ONLY on flat compression fuzz (never blurs faces or text)
+    float db = (1.0 - smoothstep(0.006, 0.014, ae)) * DEBLOCK_STRENGTH;
+    vec3 baseRgb = mix(c, blur, db);
+
+    // Scheimpflug Left<->Right Focus Slope (0 cost when straight)
+    float tiltBoost = clamp(1.0 + TILT_SLOPE * (HOOKED_pos.x - 0.5) * 0.90, 0.55, 1.45);
+    float dy = clamp(edge * (SHARPEN_STRENGTH * 2.10) * (wStruct * wGlare * wSkin) * tiltBoost, -HALO_CLAMP, HALO_CLAMP);
+    rgb = clamp(baseRgb + vec3(dy), 0.0, 1.0);
+
+    // Stage 2: Blue-Spike Comfort WB + Monotonic 3-4m Photopic Midtone Lift + Clean S-Curve
+    vec3 wb = vec3(1.0 + WARM_D65 * 0.45, 1.0, 1.0 - WARM_D65 * 0.90);
+    rgb = clamp(rgb * wb, 0.0, 1.0);
+    vec3 inv = 1.0 - rgb;
+    rgb = clamp(rgb + (SHADOW_LIFT * 4.5) * rgb * inv * inv * inv + (MID_LIFT * 2.2) * rgb * inv * inv, 0.0, 1.0);
+    vec3 sc = rgb * rgb * (3.0 - 2.0 * rgb);
+    rgb = mix(rgb, sc, MID_CONTRAST);
+
+    // Stage 3: Skin-Protected Perceptual Vibrance (rich natural color, zero neon clip!)
+    float lv = dot(rgb, vec3(0.2126, 0.7152, 0.0722));
+    float mx = max(rgb.r, max(rgb.g, rgb.b));
+    float mn = min(rgb.r, min(rgb.g, rgb.b));
+    float sat = mx - mn;
+    float skin2 = smoothstep(0.03, 0.12, rgb.r - rgb.g) * smoothstep(0.02, 0.10, rgb.g - rgb.b) * (1.0 - smoothstep(0.32, 0.55, rgb.r - rgb.b));
+    float vibW = VIBRANCE * (1.0 - sat) * (1.0 - 0.65 * skin2) * smoothstep(0.04, 0.14, lv) * (1.0 - smoothstep(0.76, 0.96, lv));
+    rgb = clamp(mix(vec3(lv), rgb, 1.0 + vibW), 0.0, 1.0);
+
+    // Stage 4: Elder Anti-Glare Soft-Knee Highlight Ceiling
+    vec3 hi = max(rgb - vec3(0.74), vec3(0.0));
+    rgb = clamp(rgb - hi * hi * GLARE_CAP, 0.0, 1.0);
+
+    // Stage 5: Strict 6-bit (64-level) Panel Snap + Living Temporal IGN (zero static mesh)
+    float ph = mod(float(frame), 64.0);
+    float d = ign_dither(HOOKED_pos * HOOKED_size + vec2(ph * 5.588238, ph * 3.141592));
+    rgb = floor(clamp(rgb * 63.0 + d + 0.5, 0.0, 63.0)) * (1.0 / 63.0);
+
+    return vec4(rgb, center_rgba.a);
+}

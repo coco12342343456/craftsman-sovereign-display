@@ -1,0 +1,75 @@
+//!DESC Craftsman 1-LCD Projector Ceiling 1m Eye-Comfort Night + Anti-Glare 6-bit FP16
+//!HOOK OUTPUT
+//!BIND HOOKED
+
+// ============================================================================
+// Craftsman 1-LCD Projector Ceiling 1m Shader for mpv-android (Allwinner H713 / Mali-G31)
+// Engineered for:
+//   - 1m close ceiling projection (1/r^2 is 9x-16x brighter than 3-4m!)
+//   - Comfort peak dimming (74.3% max) + warm blue-light cut -> ZERO eye strain!
+//   - Gentle full-frame clarity + skin-safe natural vibrance
+//   - Reminder: keep rear/bottom intake vents completely clear when pointed UP!
+// MIT License — Copyright (c) 2026 jk / jksakkiw (Team Craftsman)
+// ============================================================================
+#define SHARPEN_STRENGTH  0.42
+#define DEBLOCK_STRENGTH  0.10
+#define HALO_CLAMP        0.036
+#define SHADOW_LIFT       0.025
+#define MID_LIFT          0.040
+#define MID_CONTRAST      0.08
+#define VIBRANCE          0.18
+#define GLARE_CAP         0.70
+#define PEAK_SCALE        0.78  // Kills 1m close-throw blinding glare cleanly!
+#define WARM_D65          0.075 // Warm bedroom blue-spike cut for relaxing sleep
+
+float ign_dither(vec2 fc) {
+    float t = fract(dot(fc, vec2(0.06711056, 0.00583715)));
+    return fract(52.9829189 * t) - 0.5;
+}
+
+vec4 hook() {
+    vec4 center_rgba = HOOKED_texOff(vec2(0.0, 0.0));
+    vec3 c = center_rgba.rgb;
+
+    vec3 t1 = HOOKED_texOff(vec2( 0.5,  0.5)).rgb;
+    vec3 t2 = HOOKED_texOff(vec2(-0.5, -0.5)).rgb;
+    vec3 blur = 0.5 * (t1 + t2);
+
+    float luma = dot(c, vec3(0.2126, 0.7152, 0.0722));
+    float edge = dot(c - blur, vec3(0.2126, 0.7152, 0.0722));
+    float ae = abs(edge);
+
+    float wStruct = smoothstep(0.010, 0.028, ae) * (1.0 - 0.70 * smoothstep(0.11, 0.22, ae));
+    float wGlare = smoothstep(0.04, 0.14, luma) * (1.0 - smoothstep(0.74, 0.90, luma));
+    float skin = smoothstep(0.03, 0.12, c.r - c.g) * smoothstep(0.02, 0.10, c.g - c.b) * (1.0 - smoothstep(0.32, 0.55, c.r - c.b));
+    float wSkin = 1.0 - 0.25 * skin;
+
+    float db = (1.0 - smoothstep(0.006, 0.014, ae)) * DEBLOCK_STRENGTH;
+    vec3 baseRgb = mix(c, blur, db);
+    float dy = clamp(edge * (SHARPEN_STRENGTH * 2.10) * (wStruct * wGlare * wSkin), -HALO_CLAMP, HALO_CLAMP);
+    vec3 rgb = clamp(baseRgb + vec3(dy), 0.0, 1.0);
+
+    vec3 wb = vec3(1.0 + WARM_D65 * 0.45, 1.0, 1.0 - WARM_D65 * 0.95);
+    rgb = clamp(rgb * wb, 0.0, 1.0);
+    vec3 inv = 1.0 - rgb;
+    rgb = clamp(rgb + (SHADOW_LIFT * 4.5) * rgb * inv * inv * inv + (MID_LIFT * 2.2) * rgb * inv * inv, 0.0, 1.0);
+    vec3 sc = rgb * rgb * (3.0 - 2.0 * rgb);
+    rgb = mix(rgb, sc, MID_CONTRAST);
+
+    float lv = dot(rgb, vec3(0.2126, 0.7152, 0.0722));
+    float mx = max(rgb.r, max(rgb.g, rgb.b));
+    float mn = min(rgb.r, min(rgb.g, rgb.b));
+    float sat = mx - mn;
+    float skin2 = smoothstep(0.03, 0.12, rgb.r - rgb.g) * smoothstep(0.02, 0.10, rgb.g - rgb.b) * (1.0 - smoothstep(0.32, 0.55, rgb.r - rgb.b));
+    float vibW = VIBRANCE * (1.0 - sat) * (1.0 - 0.65 * skin2) * smoothstep(0.04, 0.14, lv) * (1.0 - smoothstep(0.72, 0.92, lv));
+    rgb = clamp(mix(vec3(lv), rgb, 1.0 + vibW), 0.0, 1.0);
+
+    vec3 hi = max(rgb - vec3(0.74), vec3(0.0));
+    rgb = clamp((rgb - hi * hi * GLARE_CAP) * PEAK_SCALE, 0.0, 1.0);
+
+    float ph = mod(float(frame), 64.0);
+    float d = ign_dither(HOOKED_pos * HOOKED_size + vec2(ph * 5.588238, ph * 3.141592));
+    rgb = floor(clamp(rgb * 63.0 + d + 0.5, 0.0, 63.0)) * (1.0 / 63.0);
+
+    return vec4(rgb, center_rgba.a);
+}

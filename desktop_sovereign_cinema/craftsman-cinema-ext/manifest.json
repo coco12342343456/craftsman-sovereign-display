@@ -1,0 +1,22 @@
+{
+  "manifest_version": 3,
+  "name": "Craftsman Sovereign Cinema (6-bit Video + 6-Byte Audio)",
+  "version": "2.3.0",
+  "description": "Auto-on 6-bit Perceptual Video Sharpening + 6-Byte 3D Audio DSP for YouTube & Netflix. Built 100% from jk (jksakkiw) & Team Craftsman originals.",
+  "permissions": ["storage"],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Craftsman Sovereign Cinema"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "*://*.youtube.com/*",
+        "*://music.youtube.com/*",
+        "*://*.netflix.com/*"
+      ],
+      "js": ["craftsman_cinema_core.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}

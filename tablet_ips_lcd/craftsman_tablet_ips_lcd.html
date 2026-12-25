@@ -1,0 +1,1412 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Craftsman IPS LCD Tablet IPS LCD — Precision Optical &amp; Anti-Moiré Suite</title>
+<style>
+:root{
+  --bg:#0b0e14;--panel:#131823;--panel2:#1a2232;--line:#263248;
+  --text:#ecf2ff;--muted:#93a4c3;--acc:#ff9f43;--acc2:#38bdf8;--ok:#22c55e;--warn:#f59e0b;--bad:#ef4444;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:hidden;}
+.wrap{max-width:1280px;margin:0 auto;padding:10px 12px 26px;}
+.hdr{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:10px 14px;background:var(--panel);border:1px solid var(--line);border-radius:14px;margin-bottom:10px;}
+.brand{display:flex;align-items:center;gap:10px;}
+.brand-title{font-size:17px;font-weight:800;letter-spacing:.2px;}
+.brand-sub{font-size:12px;color:var(--muted);}
+.badge-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;}
+.pill{padding:5px 10px;border-radius:999px;font-size:11px;font-weight:700;background:var(--panel2);border:1px solid var(--line);color:var(--muted);}
+.pill.ok{color:#86efac;border-color:#166534;background:#052e16;}
+.pill.acc{color:#fed7aa;border-color:#9a3412;background:#431407;}
+.pill.sky{color:#bae6fd;border-color:#075985;background:#082f49;}
+
+.preset-bar{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:8px;margin-bottom:10px;}
+.pbtn{appearance:none;border:1px solid var(--line);background:var(--panel);color:var(--text);padding:11px 10px;border-radius:12px;cursor:pointer;text-align:left;transition:transform .08s,border-color .15s,background .15s;}
+.pbtn:active{transform:scale(.98);}
+.pbtn.active{border-color:var(--acc);background:linear-gradient(180deg,#251d15,#161b26);box-shadow:0 0 0 1px rgba(255,159,67,.35);}
+.pbtn .pt{font-size:14px;font-weight:800;display:block;}
+.pbtn .ps{font-size:11px;color:var(--muted);display:block;margin-top:2px;}
+
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;}
+.tbtn{flex:1 1 160px;appearance:none;border:1px solid var(--line);background:var(--panel);color:var(--muted);padding:11px 14px;border-radius:12px;font-size:14px;font-weight:800;cursor:pointer;}
+.tbtn.active{background:var(--panel2);color:var(--text);border-color:var(--acc2);}
+
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px;}
+.hidden{display:none!important;}
+
+.stage-wrap{position:relative;width:100%;background:#000;border-radius:12px;overflow:hidden;border:1px solid #1e293b;aspect-ratio:16/9;max-height:72vh;touch-action:none;}
+.stage-wrap:fullscreen{max-height:100vh;border-radius:0;border:none;width:100vw;height:100vh;}
+#glCanvas{width:100%;height:100%;display:block;object-fit:contain;background:#000;}
+.wipe-line{position:absolute;top:0;bottom:0;width:2px;background:rgba(255,159,67,.95);pointer-events:none;box-shadow:0 0 8px rgba(0,0,0,.9);}
+.wipe-tag{position:absolute;top:10px;padding:4px 9px;border-radius:8px;font-size:11px;font-weight:800;background:rgba(11,14,20,.78);border:1px solid rgba(255,255,255,.18);pointer-events:none;}
+.wipe-tag.left{left:10px;color:#fed7aa;}
+.wipe-tag.right{right:10px;color:#cbd5e1;}
+.hud-overlay{position:absolute;left:10px;bottom:10px;right:10px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;pointer-events:none;}
+.hud-chip{background:rgba(11,14,20,.78);border:1px solid rgba(255,255,255,.14);padding:4px 9px;border-radius:8px;font-size:11px;font-weight:700;color:#e2e8f0;}
+
+.ctrl-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px;}
+.btn{appearance:none;border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:10px 14px;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer;}
+.btn:active{transform:scale(.98);}
+.btn.primary{background:#9a3412;border-color:var(--acc);color:#fff7ed;}
+.btn.sky{background:#0c4a6e;border-color:var(--acc2);color:#e0f2fe;}
+.btn.ok{background:#14532d;border-color:var(--ok);color:#dcfce7;}
+.btn.active{border-color:var(--acc);background:#3b2210;color:#fed7aa;}
+
+.sliders{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:10px;}
+.sbox{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:9px 11px;}
+.sbox label{display:flex;justify-content:space-between;font-size:12px;font-weight:700;color:var(--muted);margin-bottom:5px;}
+.sbox label span{color:var(--text);}
+.sbox input[type=range]{width:100%;accent-color:var(--acc);height:24px;}
+
+.dsp-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;}
+.dsp-btn{flex:1 1 95px;padding:9px 8px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--muted);font-size:12px;font-weight:800;cursor:pointer;}
+.dsp-btn.active{border-color:var(--acc2);background:#082f49;color:#e0f2fe;}
+
+.yt-box{position:relative;width:100%;aspect-ratio:16/9;max-height:70vh;background:#000;border-radius:12px;overflow:hidden;border:1px solid var(--line);}
+#ytFrame{width:100%;height:100%;border:0;display:block;transition:filter .2s ease;}
+.yt-dim{position:absolute;inset:0;pointer-events:none;background:transparent;transition:background .25s ease;}
+.in-row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;}
+.txt-in{flex:1 1 240px;background:var(--panel2);border:1px solid var(--line);color:var(--text);padding:11px 12px;border-radius:10px;font-size:14px;}
+.fav-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px;margin-top:10px;}
+.fav-card{display:flex;align-items:center;justify-content:space-between;gap:6px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:9px 10px;}
+.fav-open{flex:1;background:none;border:0;color:var(--text);font-size:13px;font-weight:700;text-align:left;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.fav-del{background:none;border:0;color:#fca5a5;font-size:13px;font-weight:800;cursor:pointer;padding:2px 6px;}
+
+#calCanvas{width:100%;aspect-ratio:16/9;max-height:66vh;display:block;background:#000;border-radius:12px;border:1px solid var(--line);}
+.note-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px;margin-top:10px;font-size:12px;color:var(--muted);}
+.note-item{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;line-height:1.5;}
+.note-item strong{color:var(--text);display:block;margin-bottom:3px;}
+.seek-wrap{display:flex;align-items:center;gap:8px;margin-top:8px;}
+.seek-wrap input[type=range]{flex:1;accent-color:var(--acc2);}
+.seek-time{font-size:12px;font-variant-numeric:tabular-nums;color:var(--muted);min-width:92px;text-align:right;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hdr">
+    <div class="brand">
+      <div style="font-size:24px;">🍊</div>
+      <div>
+        <div class="brand-title">Craftsman IPS LCD Tablet IPS LCD — Precision Optical &amp; Anti-Moiré Suite</div>
+        <div class="brand-sub">100% Zero-Touch Team Craftsman Original • IPS De-Glow • Nyquist Moiré Gate • 8×8 Anti-Warp • 6-Byte Quad DSP</div>
+      </div>
+    </div>
+    <div class="badge-row">
+      <span class="pill acc" id="badgePreset">OLED DEPTH</span>
+      <span class="pill sky" id="badgeMode">DEMO LAB</span>
+      <span class="pill ok" id="badgeGuard">ZERO-WARP 60p</span>
+      <span class="pill" id="badgeSleep">SLEEP: OFF</span>
+      <span class="pill" id="badgePad">PAD: IDLE</span>
+    </div>
+  </div>
+
+  <div class="preset-bar" id="presetBar">
+    <button class="pbtn active" data-preset="OLED_DEPTH">
+      <span class="pt">🖤 OLED Depth</span>
+      <span class="ps">ลด IPS Glow + กรองฟ้า 450nm + มิติลึก</span>
+    </button>
+    <button class="pbtn" data-preset="CINEMA_10Y">
+      <span class="pt">🎞️ Cinema 10Y</span>
+      <span class="ps">ดึงมิติหนังเก่า 10 ปี ผิวธรรมชาติ</span>
+    </button>
+    <button class="pbtn" data-preset="SPORTS_60P">
+      <span class="pt">⚽ Sports 60p</span>
+      <span class="ps">ฆ่ากริดเต้น Z-Fighting + ล็อก 60 FPS</span>
+    </button>
+    <button class="pbtn" data-preset="NIGHT_BED">
+      <span class="pt">🌙 Night Bed</span>
+      <span class="ps">อุ่นถนอมตา 78% + Eco Anti-Warp</span>
+    </button>
+    <button class="pbtn" data-preset="NATIVE_RAW">
+      <span class="pt">⚪ Raw A/B</span>
+      <span class="ps">ของเดิม 0% ปรุงแต่ง (เทียบสด)</span>
+    </button>
+  </div>
+
+  <div class="tabs">
+    <button class="tbtn active" data-tab="player">🎬 เครื่องเล่น WebGL + Moiré Gate</button>
+    <button class="tbtn" data-tab="youtube">📺 YouTube Stage (Zero-Copy)</button>
+    <button class="tbtn" data-tab="cal">🎯 การ์ดเทส IPS 1:1 &amp; ฟิสิกส์บอล 60p</button>
+  </div>
+
+  <!-- TAB 1: LOCAL WEBGL PRECISION PLAYER -->
+  <div id="tab-player" class="card">
+    <div class="stage-wrap" id="stageWrap">
+      <canvas id="glCanvas" width="1280" height="720"></canvas>
+      <div class="wipe-line hidden" id="wipeLine"></div>
+      <div class="wipe-tag left hidden" id="wipeTagL">CRAFTSMAN IPS</div>
+      <div class="wipe-tag right hidden" id="wipeTagR">RAW ORIGINAL</div>
+      <div class="hud-overlay">
+        <span class="hud-chip" id="hudFps">FPS: -- | -- MPix/s</span>
+        <span class="hud-chip" id="hudMoire">Moiré Gate: ON | Motion: 0.000</span>
+      </div>
+    </div>
+
+    <div class="seek-wrap hidden" id="seekWrap">
+      <button class="btn" id="btnPlayPause">⏯️ เล่น/หยุด</button>
+      <input type="range" id="seekBar" min="0" max="1000" value="0">
+      <span class="seek-time" id="seekTime">00:00 / 00:00</span>
+    </div>
+
+    <div class="ctrl-row">
+      <button class="btn primary" id="btnOpenFile">📂 เปิดไฟล์หนัง / เพลง / รูป</button>
+      <input type="file" id="fileInput" accept="video/*,audio/*,image/*" class="hidden">
+      <button class="btn sky" id="btnDemoScene">⚽ ฉากเทส Moiré &amp; ลูกบอลสด</button>
+      <button class="btn" id="btnToggleSplit">🌗 เทียบ A/B ซ้าย-ขวา</button>
+      <button class="btn" id="btnFullscreen">⛶ เต็มจอ</button>
+      <button class="btn" id="btnSleepCycle">⏰ Sleep: ปิด</button>
+    </div>
+
+    <div class="sliders">
+      <div class="sbox">
+        <label>แถบรูดเทียบ A/B (ลากบนจอได้) <span id="valSplit">เต็มจอ Craftsman</span></label>
+        <input type="range" id="rngSplit" min="0" max="100" value="100">
+      </div>
+      <div class="sbox">
+        <label>Nyquist Moiré Gate (ฆ่ากริดเต้น) <span id="valMoire">100%</span></label>
+        <input type="range" id="rngMoire" min="0" max="100" value="100">
+      </div>
+      <div class="sbox">
+        <label>ความคมความถี่กลาง (นักบอล/ใบหน้า) <span id="valSharp">26%</span></label>
+        <input type="range" id="rngSharp" min="0" max="60" value="26">
+      </div>
+      <div class="sbox">
+        <label>กรองแสงฟ้า 450nm สบายตา <span id="valWarm">20%</span></label>
+        <input type="range" id="rngWarm" min="0" max="100" value="20">
+      </div>
+    </div>
+
+    <div style="margin-top:10px;font-size:12px;font-weight:800;color:var(--muted);">🔊 เสียง 6-Byte 3D Audio DSP (จูนให้ลำโพง 4 ตัว IPS LCD Tablet — ใช้ได้กับไฟล์หนัง/เพลงในเครื่อง):</div>
+    <div class="dsp-row" id="dspRow">
+      <button class="dsp-btn active" data-dsp="OFF">🔇 OFF (เดิม)</button>
+      <button class="dsp-btn" data-dsp="VELVET">🎷 VELVET (นุ่ม)</button>
+      <button class="dsp-btn" data-dsp="CRYSTAL">💎 CRYSTAL (เสียงพูดชัด)</button>
+      <button class="dsp-btn" data-dsp="WIDE3D">🌌 3D WIDE (กว้าง 4 ลำโพง)</button>
+      <button class="dsp-btn" data-dsp="BASS">🥁 BASS+ (เบสอุ่นไม่แตก)</button>
+    </div>
+
+    <div class="note-grid">
+      <div class="note-item">
+        <strong>🎯 ทดลองฆ่า Z-Fighting ทันทีบนจอนี้</strong>
+        กด <b>⚽ Sports 60p</b> แล้วกด <b>🌗 เทียบ A/B ซ้าย-ขวา</b> ลากนิ้วบนจอ: ฝั่งซ้ายลายตารางอัฒจันทร์กับหญ้าจะนิ่งกริบ แต่ขอบลูกบอลที่วิ่ง 60 FPS ยังคมกริบ 100%!
+      </div>
+      <div class="note-item">
+        <strong>🛡️ 8×8 Motion-Aware Anti-Warp</strong>
+        ในโหมด <b>🌙 Night Bed</b> ระบบประหยัดแบตที่ 30 FPS ตอนฉากนิ่ง แต่พอจับการเคลื่อนไหวไว (`delta &gt; 0.028`) จะปลดกลับ 60 FPS ทันที <b>ไม่วาร์ปข้ามช็อตเด็ด!</b>
+      </div>
+      <div class="note-item">
+        <strong>🔋 คุมโหลด GPU ถนอมแบต IPS LCD Tablet LCD</strong>
+        สเกลความละเอียดเรนเดอร์ WebGL สูงสุดที่ `1280×720`–`1600×900` (ไม่ต้องปั่น 2K+ เปลืองไฟ) และหยุดวาดทันที (`0.0 MPix/s`) เมื่อกด Pause
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 2: YOUTUBE ZERO-COPY STAGE -->
+  <div id="tab-youtube" class="card hidden">
+    <div class="in-row">
+      <input type="text" class="txt-in" id="ytInput" placeholder="วางลิงก์ YouTube หรือ Video ID (เช่น https://youtu.be/...)">
+      <button class="btn primary" id="btnYtLoad">▶️ เล่นในท่อ IPS</button>
+      <button class="btn sky" id="btnYtFav">⭐ บันทึกช่องโปรด</button>
+      <button class="btn" id="btnYtOpenApp">🌐 เปิด m.youtube.com</button>
+    </div>
+    <div class="yt-box" id="ytBox">
+      <iframe id="ytFrame" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+      <div class="yt-dim" id="ytDim"></div>
+    </div>
+    <div class="ctrl-row">
+      <button class="btn" id="btnYtFs">⛶ เต็มจอ YouTube</button>
+      <span class="pill" id="ytFilterInfo">Filter: IPS OLED Depth Zero-Copy</span>
+    </div>
+    <div style="margin-top:10px;font-size:12px;font-weight:800;color:var(--muted);">⭐ ช่อง/คลิปโปรด (แตะ 1 ทีเปิดเลย — จำไว้ในเครื่อง):</div>
+    <div class="fav-grid" id="favGrid"></div>
+  </div>
+
+  <!-- TAB 3: CALIBRATION & SPORTS 60P LAB -->
+  <div id="tab-cal" class="card hidden">
+    <div class="ctrl-row" style="margin-top:0;margin-bottom:10px;">
+      <button class="btn active" data-card="ball">⚽ บอล 30p vs 60p</button>
+      <button class="btn" data-card="moire">📐 ลายตาราง 1:1 &amp; Moiré</button>
+      <button class="btn" data-card="shadow">🖤 64-Step IPS Glow</button>
+      <button class="btn" data-card="skin">🎨 สีผิว &amp; D65 ขาวอุ่น</button>
+      <button class="btn sky" id="btnSpeakerSweep">🔊 เทสลำโพง L / R / 3D</button>
+    </div>
+    <canvas id="calCanvas" width="1280" height="720"></canvas>
+    <div class="note-grid">
+      <div class="note-item">
+        <strong>ตั้งค่า IPS LCD Tablet ให้เข้าคู่สูตรนี้ (ทำครั้งเดียวจำยาว)</strong>
+        Display → Color mode: <b>Normal</b> (อย่าใช้ Vivid ปลอมสี) | Eye Comfort: <b>ปิด</b> (ให้สูตร D65 450nm เราคุมแทนไม่เหลืองตุ่น) | Refresh Rate: <b>High / 60–120 Hz</b>
+      </div>
+      <div class="note-item">
+        <strong>ฟิสิกส์ลูกบอล 30p vs 60p</strong>
+        แตะการ์ด <b>⚽ บอล 30p vs 60p</b> จะเห็นลูกบอลวิ่งความเร็วเท่ากันเป๊ะ — ลูกบน 30 FPS จะกระโดดเป็นขั้น ส่วนลูกล่าง 60 FPS จะไหลเนียนติดตา!
+      </div>
+    </div>
+  </div>
+</div>
+
+<video id="mediaVideo" playsinline crossorigin="anonymous" class="hidden"></video>
+<audio id="mediaAudio" crossorigin="anonymous" class="hidden"></audio>
+
+<script>
+(() => {
+  "use strict";
+
+  const PRESETS = {
+    OLED_DEPTH: {
+      label: "OLED DEPTH",
+      toe: 0.38, lift: 0.18, peak: 0.988,
+      sharp: 0.26, halo: 0.032, moire: 1.00, damp: 0.20,
+      vib: 0.24, wb: [1.015, 1.000, 0.955], warmDef: 20,
+      ecoCap: 0,
+      ytFilter: "contrast(1.09) saturate(1.12) brightness(0.98) sepia(0.05)",
+      ytDim: "rgba(0,0,0,0)"
+    },
+    CINEMA_10Y: {
+      label: "CINEMA 10Y",
+      toe: 0.24, lift: 0.22, peak: 0.968,
+      sharp: 0.30, halo: 0.034, moire: 0.85, damp: 0.16,
+      vib: 0.18, wb: [1.028, 1.002, 0.930], warmDef: 35,
+      ecoCap: 0,
+      ytFilter: "contrast(1.07) saturate(1.07) brightness(1.00) sepia(0.10)",
+      ytDim: "rgba(255,190,110,0.03)"
+    },
+    SPORTS_60P: {
+      label: "SPORTS 60P",
+      toe: 0.28, lift: 0.16, peak: 0.992,
+      sharp: 0.34, halo: 0.036, moire: 1.00, damp: 0.26,
+      vib: 0.22, wb: [1.006, 1.004, 0.985], warmDef: 8,
+      ecoCap: 0,
+      ytFilter: "contrast(1.08) saturate(1.14) brightness(1.01)",
+      ytDim: "rgba(0,0,0,0)"
+    },
+    NIGHT_BED: {
+      label: "NIGHT BED",
+      toe: 0.18, lift: 0.12, peak: 0.785,
+      sharp: 0.18, halo: 0.026, moire: 0.90, damp: 0.20,
+      vib: 0.12, wb: [1.030, 0.960, 0.820], warmDef: 65,
+      ecoCap: 30,
+      ytFilter: "contrast(1.02) saturate(0.95) brightness(0.80) sepia(0.24)",
+      ytDim: "rgba(255,140,40,0.08)"
+    },
+    NATIVE_RAW: {
+      label: "RAW A/B",
+      toe: 0.0, lift: 0.0, peak: 1.0,
+      sharp: 0.0, halo: 0.0, moire: 0.0, damp: 0.0,
+      vib: 0.0, wb: [1.0, 1.0, 1.0], warmDef: 0,
+      ecoCap: 0,
+      ytFilter: "none",
+      ytDim: "rgba(0,0,0,0)"
+    }
+  };
+
+  const state = {
+    preset: "OLED_DEPTH",
+    tab: "player",
+    sourceMode: "demo", // demo | video | image | audio
+    split: 1.0,         // 1.0 = full enhanced, 0.5 = half/half, 0.0 = raw
+    moireScale: 1.0,
+    sharpOverride: 0.26,
+    warmOverride: 0.20,
+    dsp: "OFF",
+    sleepMins: 0,
+    sleepEndTs: 0,
+    calCard: "ball",
+    motionDelta: 0,
+    actionLockUntil: 0,
+    fpsSmooth: 60,
+    lastRenderTs: 0,
+    lastFrameCountTs: performance.now(),
+    framesInSec: 0,
+    audioUrl: null,
+    mediaUrl: null,
+    loadedImage: null,
+    draggingWipe: false
+  };
+
+  const $ = (id) => document.getElementById(id);
+
+  // DOM References
+  const glCanvas = $("glCanvas");
+  const stageWrap = $("stageWrap");
+  const wipeLine = $("wipeLine");
+  const wipeTagL = $("wipeTagL");
+  const wipeTagR = $("wipeTagR");
+  const hudFps = $("hudFps");
+  const hudMoire = $("hudMoire");
+  const badgePreset = $("badgePreset");
+  const badgeMode = $("badgeMode");
+  const badgeGuard = $("badgeGuard");
+  const badgeSleep = $("badgeSleep");
+  const badgePad = $("badgePad");
+  const seekWrap = $("seekWrap");
+  const seekBar = $("seekBar");
+  const seekTime = $("seekTime");
+  const btnPlayPause = $("btnPlayPause");
+  const btnOpenFile = $("btnOpenFile");
+  const fileInput = $("fileInput");
+  const btnDemoScene = $("btnDemoScene");
+  const btnToggleSplit = $("btnToggleSplit");
+  const btnFullscreen = $("btnFullscreen");
+  const btnSleepCycle = $("btnSleepCycle");
+  const rngSplit = $("rngSplit");
+  const rngMoire = $("rngMoire");
+  const rngSharp = $("rngSharp");
+  const rngWarm = $("rngWarm");
+  const valSplit = $("valSplit");
+  const valMoire = $("valMoire");
+  const valSharp = $("valSharp");
+  const valWarm = $("valWarm");
+  const mediaVideo = $("mediaVideo");
+  const mediaAudio = $("mediaAudio");
+  const ytInput = $("ytInput");
+  const ytFrame = $("ytFrame");
+  const ytDim = $("ytDim");
+  const ytBox = $("ytBox");
+  const ytFilterInfo = $("ytFilterInfo");
+  const favGrid = $("favGrid");
+  const calCanvas = $("calCanvas");
+
+  // Offscreen demo source canvas (1280x720) & 8x8 motion detector
+  const demoCanvas = document.createElement("canvas");
+  demoCanvas.width = 1280;
+  demoCanvas.height = 720;
+  const demoCtx = demoCanvas.getContext("2d", { alpha: false });
+
+  const motionCanvas = document.createElement("canvas");
+  motionCanvas.width = 8;
+  motionCanvas.height = 8;
+  const motionCtx = motionCanvas.getContext("2d", { willReadFrequently: true });
+  let prevLuma64 = new Uint8Array(64);
+  let lastMotionSampleTs = 0;
+
+  // =========================================================================
+  // 1. WEBGL IPS PRECISION + SAME-SIGN EXTREMUM NYQUIST MOIRE GATE SHADER
+  // =========================================================================
+  const gl = glCanvas.getContext("webgl", { alpha: false, antialias: false, powerPreference: "default" })
+          || glCanvas.getContext("experimental-webgl", { alpha: false, antialias: false });
+
+  const VS_SRC = `
+    attribute vec2 a_pos;
+    varying vec2 v_uv;
+    void main() {
+      v_uv = vec2(a_pos.x * 0.5 + 0.5, 0.5 - a_pos.y * 0.5);
+      gl_Position = vec4(a_pos, 0.0, 1.0);
+    }
+  `;
+
+  const FS_SRC = `
+    precision mediump float;
+    uniform sampler2D u_tex;
+    uniform vec2 u_texel;
+    uniform float u_toe;
+    uniform float u_lift;
+    uniform float u_peak;
+    uniform float u_sharp;
+    uniform float u_halo;
+    uniform float u_moire;
+    uniform float u_damp;
+    uniform float u_vib;
+    uniform vec3 u_wb;
+    uniform float u_warm;
+    uniform float u_split;
+    varying vec2 v_uv;
+
+    float luma(vec3 c) {
+      return dot(c, vec3(0.2126, 0.7152, 0.0722));
+    }
+
+    vec3 applyTone(vec3 c, float toe, float lift, float peak) {
+      vec3 inv = 1.0 - c;
+      vec3 y = c - toe * c * inv * inv * inv + lift * c * inv * sqrt(max(inv, 0.0001));
+      return clamp(y * peak, 0.0, 1.0);
+    }
+
+    vec3 skinVibrance(vec3 c, float amt) {
+      float mx = max(c.r, max(c.g, c.b));
+      float mn = min(c.r, min(c.g, c.b));
+      float sat = (mx - mn) / max(mx, 0.0001);
+      float skinR = smoothstep(0.02, 0.14, c.r - c.g)
+                  * smoothstep(0.01, 0.12, c.g - c.b)
+                  * smoothstep(0.95, 0.35, sat);
+      float w = (1.0 - sat * 0.75) * (1.0 - 0.72 * skinR) * smoothstep(0.98, 0.78, mx);
+      float l = luma(c);
+      return clamp(vec3(l) + (c - vec3(l)) * (1.0 + amt * w), 0.0, 1.0);
+    }
+
+    void main() {
+      vec3 c0 = texture2D(u_tex, v_uv).rgb;
+      if (v_uv.x > u_split) {
+        gl_FragColor = vec4(c0, 1.0);
+        return;
+      }
+
+      // 1-pixel cross taps for Same-Sign Extremum Nyquist Moire Gate
+      vec3 cl = texture2D(u_tex, v_uv + vec2(-u_texel.x, 0.0)).rgb;
+      vec3 cr = texture2D(u_tex, v_uv + vec2( u_texel.x, 0.0)).rgb;
+      vec3 cu = texture2D(u_tex, v_uv + vec2(0.0, -u_texel.y)).rgb;
+      vec3 cd = texture2D(u_tex, v_uv + vec2(0.0,  u_texel.y)).rgb;
+
+      float L0 = luma(c0);
+      float Ll = luma(cl);
+      float Lr = luma(cr);
+      float Lu = luma(cu);
+      float Ld = luma(cd);
+
+      float ah = L0 - Ll;
+      float bh = L0 - Lr;
+      float av = L0 - Lu;
+      float bv = L0 - Ld;
+
+      // Fires ONLY on alternating +-+- 1px grids/grass/fences; stays 0.0 on clean step edges!
+      float oscH = (ah * bh > 0.0) ? min(abs(ah), abs(bh)) : 0.0;
+      float oscV = (av * bv > 0.0) ? min(abs(av), abs(bv)) : 0.0;
+      float moireMask = smoothstep(0.030, 0.120, max(oscH, oscV)) * u_moire;
+
+      // 2-pixel medium-scale taps for Band-Pass Subject Clarity (ball, players, faces)
+      vec3 c2l = texture2D(u_tex, v_uv + vec2(-u_texel.x * 2.0, 0.0)).rgb;
+      vec3 c2r = texture2D(u_tex, v_uv + vec2( u_texel.x * 2.0, 0.0)).rgb;
+      vec3 c2u = texture2D(u_tex, v_uv + vec2(0.0, -u_texel.y * 2.0)).rgb;
+      vec3 c2d = texture2D(u_tex, v_uv + vec2(0.0,  u_texel.y * 2.0)).rgb;
+
+      vec3 avg1 = 0.25 * (cl + cr + cu + cd);
+      vec3 avg2 = 0.25 * (c2l + c2r + c2u + c2d);
+
+      // Selective micro-damping ONLY on detected Nyquist moire pixels
+      vec3 cleanBase = mix(c0, avg1, moireMask * u_damp);
+
+      // Band-pass local micro-contrast gated OFF on moire grids
+      float detail = (luma(cleanBase) - luma(avg2)) * (1.0 - moireMask);
+      float boost = clamp(detail * u_sharp * 2.2, -u_halo, u_halo);
+      vec3 col = clamp(cleanBase + vec3(boost), 0.0, 1.0);
+
+      // IPS De-Glow monotonic tone curve + Skin-Protected Vibrance
+      col = applyTone(col, u_toe, u_lift, u_peak);
+      col = skinVibrance(col, u_vib);
+
+      // D65 Warm 450nm Blue-Peak Cut
+      vec3 warmTint = vec3(1.0 + u_warm * 0.04, 1.0 - u_warm * 0.03, 1.0 - u_warm * 0.22);
+      col = clamp(col * u_wb * warmTint, 0.0, 1.0);
+
+      gl_FragColor = vec4(col, 1.0);
+    }
+  `;
+
+  let glProg = null;
+  let glTex = null;
+  let U = {};
+
+  function initWebGL() {
+    if (!gl) return;
+    function compile(type, src) {
+      const sh = gl.createShader(type);
+      gl.shaderSource(sh, src);
+      gl.compileShader(sh);
+      if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
+        throw new Error(gl.getShaderInfoLog(sh) || "Shader compile error");
+      }
+      return sh;
+    }
+    glProg = gl.createProgram();
+    gl.attachShader(glProg, compile(gl.VERTEX_SHADER, VS_SRC));
+    gl.attachShader(glProg, compile(gl.FRAGMENT_SHADER, FS_SRC));
+    gl.linkProgram(glProg);
+    if (!gl.getProgramParameter(glProg, gl.LINK_STATUS)) {
+      throw new Error(gl.getProgramInfoLog(glProg) || "Program link error");
+    }
+    gl.useProgram(glProg);
+
+    const buf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, -1,1, 1,-1, 1,1]), gl.STATIC_DRAW);
+    const loc = gl.getAttribLocation(glProg, "a_pos");
+    gl.enableVertexAttribArray(loc);
+    gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+
+    glTex = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, glTex);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+
+    const names = [
+      "u_tex","u_texel","u_toe","u_lift","u_peak","u_sharp","u_halo",
+      "u_moire","u_damp","u_vib","u_wb","u_warm","u_split"
+    ];
+    for (const n of names) U[n] = gl.getUniformLocation(glProg, n);
+  }
+  initWebGL();
+
+  // =========================================================================
+  // 2. LIVE INTERACTIVE DEMO SCENE (Football + 1px Moire Grid + Skin + Shadow)
+  // =========================================================================
+  function drawDemoScene(nowMs) {
+    const W = demoCanvas.width, H = demoCanvas.height;
+    const t = nowMs * 0.001;
+    const ctx = demoCtx;
+
+    // Sky + stadium background
+    const sky = ctx.createLinearGradient(0, 0, 0, H * 0.44);
+    sky.addColorStop(0, "#1d3557");
+    sky.addColorStop(1, "#6b93b8");
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, W, H * 0.44);
+
+    // 1px Stadium Grid / Fence Moire Stress Band (slow sub-pixel pan triggers classic shimmer!)
+    const pan = (Math.sin(t * 1.15) * 24.0);
+    ctx.fillStyle = "#1f2937";
+    ctx.fillRect(0, H * 0.16, W, H * 0.24);
+    ctx.fillStyle = "#cbd5e1";
+    const startX = Math.floor(pan) % 2;
+    for (let x = startX; x < W; x += 2) {
+      ctx.fillRect(x, H * 0.16, 1, H * 0.24);
+    }
+    ctx.fillStyle = "rgba(30,41,59,0.55)";
+    for (let y = Math.floor(H * 0.16); y < H * 0.40; y += 2) {
+      ctx.fillRect(0, y, W, 1);
+    }
+
+    // Distant island / building grid
+    ctx.fillStyle = "#2b4257";
+    ctx.fillRect(90 + pan * 0.5, H * 0.26, 220, H * 0.14);
+    ctx.fillStyle = "#e2e8f0";
+    for (let x = 96 + Math.floor(pan * 0.5); x < 304 + pan * 0.5; x += 3) {
+      for (let y = Math.floor(H * 0.27); y < H * 0.39; y += 3) {
+        ctx.fillRect(x, y, 1, 1);
+      }
+    }
+
+    // Grass field with fine horizontal mowing / blade stripes
+    const grass = ctx.createLinearGradient(0, H * 0.40, 0, H);
+    grass.addColorStop(0, "#2f6b35");
+    grass.addColorStop(1, "#1e4b24");
+    ctx.fillStyle = grass;
+    ctx.fillRect(0, H * 0.40, W, H * 0.60);
+    ctx.fillStyle = "rgba(180,230,150,0.22)";
+    for (let y = Math.floor(H * 0.41); y < H * 0.68; y += 2) {
+      ctx.fillRect(0, y, W, 1);
+    }
+
+    // Field white lines
+    ctx.strokeStyle = "rgba(245,250,245,0.85)";
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(0, H * 0.56);
+    ctx.lineTo(W, H * 0.56);
+    ctx.stroke();
+
+    // Dark IPS Glow test box (bottom-left) + Asian skin tone portrait patch (bottom-right)
+    const shGrad = ctx.createLinearGradient(28, 0, 380, 0);
+    shGrad.addColorStop(0, "#050608");
+    shGrad.addColorStop(0.5, "#1b2029");
+    shGrad.addColorStop(1, "#454f60");
+    ctx.fillStyle = shGrad;
+    ctx.fillRect(28, H - 120, 352, 92);
+    ctx.fillStyle = "#94a3b8";
+    ctx.font = "bold 16px system-ui";
+    ctx.fillText("IPS GLOW SHADOW RAMP (0% -> 35%)", 42, H - 92);
+    ctx.fillStyle = "#181d25";
+    ctx.fillRect(42, H - 76, 64, 34);
+    ctx.fillStyle = "#262d38";
+    ctx.fillRect(118, H - 76, 64, 34);
+    ctx.fillStyle = "#36404f";
+    ctx.fillRect(194, H - 76, 64, 34);
+
+    // Skin-tone protection swatch
+    ctx.fillStyle = "#c49476";
+    ctx.beginPath();
+    ctx.arc(W - 140, H - 76, 46, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#e0b394";
+    ctx.beginPath();
+    ctx.arc(W - 148, H - 84, 24, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#f8fafc";
+    ctx.font = "bold 14px system-ui";
+    ctx.fillText("SKIN GUARD", W - 184, H - 16);
+
+    // High-speed moving football (tests crisp step edge + 60p motion!)
+    const bx = ((t * 540) % (W + 120)) - 60;
+    const by = H * 0.56 - Math.abs(Math.sin(t * 3.8)) * 155;
+    // Shadow
+    ctx.fillStyle = "rgba(0,0,0,0.36)";
+    ctx.beginPath();
+    ctx.ellipse(bx, H * 0.59, 34, 10, 0, 0, Math.PI * 2);
+    ctx.fill();
+    // Crisp white football with black pentagons
+    ctx.fillStyle = "#f8fafc";
+    ctx.beginPath();
+    ctx.arc(bx, by, 30, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = "#0f172a";
+    ctx.stroke();
+    ctx.save();
+    ctx.translate(bx, by);
+    ctx.rotate(t * 7.5);
+    ctx.fillStyle = "#111827";
+    for (let k = 0; k < 5; k++) {
+      const ang = k * Math.PI * 0.4;
+      ctx.beginPath();
+      ctx.arc(Math.cos(ang) * 14, Math.sin(ang) * 14, 6.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.beginPath();
+    ctx.arc(0, 0, 7, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    // Label banner
+    ctx.fillStyle = "rgba(11,14,20,0.72)";
+    ctx.fillRect(24, 18, 520, 36);
+    ctx.fillStyle = "#f8fafc";
+    ctx.font = "bold 17px system-ui";
+    ctx.fillText("LIVE MOIRE & BALL LAB — 1px Grid Top + 60p Ball Center", 38, 42);
+  }
+
+  // =========================================================================
+  // 3. 8x8 MOTION-AWARE ANTI-WARP DETECTOR (<0.08ms)
+  // =========================================================================
+  function measureMotionDelta(srcEl, nowMs) {
+    if (nowMs - lastMotionSampleTs < 110) return state.motionDelta;
+    lastMotionSampleTs = nowMs;
+    try {
+      motionCtx.drawImage(srcEl, 0, 0, 8, 8);
+      const data = motionCtx.getImageData(0, 0, 8, 8).data;
+      let diff = 0;
+      for (let i = 0; i < 64; i++) {
+        const y = (data[i * 4] * 54 + data[i * 4 + 1] * 183 + data[i * 4 + 2] * 19) >> 8;
+        diff += Math.abs(y - prevLuma64[i]);
+        prevLuma64[i] = y;
+      }
+      state.motionDelta = diff / (64 * 255);
+      if (state.motionDelta > 0.028) {
+        state.actionLockUntil = nowMs + 3000;
+      }
+    } catch (_) {}
+    return state.motionDelta;
+  }
+
+  // =========================================================================
+  // 4. 6-BYTE 3D AUDIO DSP (WebAudio — Tuned for IPS LCD Tablet 4-Speaker Stereo)
+  // =========================================================================
+  let audioCtx = null;
+  let audioNodes = null;
+  const connectedEls = new WeakSet();
+
+  function ensureAudioDSP(mediaEl) {
+    if (!audioCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      audioCtx = new AC();
+      const low = audioCtx.createBiquadFilter();
+      low.type = "lowshelf";
+      low.frequency.value = 110;
+      const mid = audioCtx.createBiquadFilter();
+      mid.type = "peaking";
+      mid.frequency.value = 2600;
+      mid.Q.value = 1.1;
+      const high = audioCtx.createBiquadFilter();
+      high.type = "highshelf";
+      high.frequency.value = 8500;
+
+      // Mid/Side 3D Stereo Width Matrix for IPS LCD Tablet quad speakers
+      const split = audioCtx.createChannelSplitter(2);
+      const merge = audioCtx.createChannelMerger(2);
+      const gLL = audioCtx.createGain();
+      const gRR = audioCtx.createGain();
+      const gLR = audioCtx.createGain();
+      const gRL = audioCtx.createGain();
+      const comp = audioCtx.createDynamicsCompressor();
+      comp.threshold.value = -3.0;
+      comp.knee.value = 8.0;
+      comp.ratio.value = 6.0;
+      comp.attack.value = 0.004;
+      comp.release.value = 0.08;
+
+      low.connect(mid);
+      mid.connect(high);
+      high.connect(split);
+      split.connect(gLL, 0);
+      split.connect(gRL, 0);
+      split.connect(gRR, 1);
+      split.connect(gLR, 1);
+      gLL.connect(merge, 0, 0);
+      gLR.connect(merge, 0, 0);
+      gRR.connect(merge, 0, 1);
+      gRL.connect(merge, 0, 1);
+      merge.connect(comp);
+      comp.connect(audioCtx.destination);
+
+      audioNodes = { low, mid, high, gLL, gRR, gLR, gRL };
+    }
+    if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+    if (mediaEl && !connectedEls.has(mediaEl)) {
+      try {
+        const src = audioCtx.createMediaElementSource(mediaEl);
+        src.connect(audioNodes.low);
+        connectedEls.add(mediaEl);
+      } catch (_) {}
+    }
+    applyDspProfile(state.dsp);
+  }
+
+  function applyDspProfile(mode) {
+    state.dsp = mode;
+    document.querySelectorAll(".dsp-btn").forEach((b) => {
+      b.classList.toggle("active", b.dataset.dsp === mode);
+    });
+    if (!audioNodes || !audioCtx) return;
+    const t = audioCtx.currentTime;
+    let lowG = 0, midG = 0, highG = 0, width = 1.0;
+    if (mode === "VELVET")  { lowG = 2.5; midG = -1.2; highG = 1.8; width = 1.18; }
+    if (mode === "CRYSTAL") { lowG = -1.0; midG = 3.2; highG = 2.6; width = 1.12; }
+    if (mode === "WIDE3D")  { lowG = 1.5; midG = 1.0; highG = 2.0; width = 1.48; }
+    if (mode === "BASS")    { lowG = 5.2; midG = 0.6; highG = 1.2; width = 1.15; }
+    audioNodes.low.gain.setTargetAtTime(lowG, t, 0.03);
+    audioNodes.mid.gain.setTargetAtTime(midG, t, 0.03);
+    audioNodes.high.gain.setTargetAtTime(highG, t, 0.03);
+    const same = 0.5 * (1.0 + width);
+    const cross = 0.5 * (1.0 - width);
+    audioNodes.gLL.gain.setTargetAtTime(same, t, 0.03);
+    audioNodes.gRR.gain.setTargetAtTime(same, t, 0.03);
+    audioNodes.gLR.gain.setTargetAtTime(cross, t, 0.03);
+    audioNodes.gRL.gain.setTargetAtTime(cross, t, 0.03);
+  }
+
+  // =========================================================================
+  // 5. PRESET & UI CONTROLS
+  // =========================================================================
+  function syncWipeUI() {
+    const pct = Math.round(state.split * 100);
+    rngSplit.value = String(pct);
+    if (pct >= 99) {
+      valSplit.textContent = "เต็มจอ Craftsman";
+      wipeLine.classList.add("hidden");
+      wipeTagL.classList.add("hidden");
+      wipeTagR.classList.add("hidden");
+    } else if (pct <= 1) {
+      valSplit.textContent = "Raw เดิม 100%";
+      wipeLine.classList.add("hidden");
+      wipeTagL.classList.add("hidden");
+      wipeTagR.classList.add("hidden");
+    } else {
+      valSplit.textContent = pct + "% ซ้าย Craftsman | ขวา Raw";
+      wipeLine.style.left = pct + "%";
+      wipeLine.classList.remove("hidden");
+      wipeTagL.classList.remove("hidden");
+      wipeTagR.classList.remove("hidden");
+    }
+  }
+
+  function applyPreset(key) {
+    const p = PRESETS[key] || PRESETS.OLED_DEPTH;
+    state.preset = key;
+    state.sharpOverride = p.sharp;
+    state.moireScale = p.moire;
+    state.warmOverride = p.warmDef / 100.0;
+
+    rngSharp.value = String(Math.round(p.sharp * 100));
+    valSharp.textContent = Math.round(p.sharp * 100) + "%";
+    rngMoire.value = String(Math.round(p.moire * 100));
+    valMoire.textContent = Math.round(p.moire * 100) + "%";
+    rngWarm.value = String(p.warmDef);
+    valWarm.textContent = p.warmDef + "%";
+
+    badgePreset.textContent = p.label;
+    document.querySelectorAll(".pbtn").forEach((b) => {
+      b.classList.toggle("active", b.dataset.preset === key);
+    });
+
+    // Apply Zero-Copy YouTube stage filter
+    ytFrame.style.filter = p.ytFilter;
+    ytDim.style.background = p.ytDim;
+    ytFilterInfo.textContent = "Filter: " + p.label + " (Zero-Copy Compositor)";
+
+    if (state.sourceMode === "image") renderOnce(performance.now());
+  }
+
+  function setTab(tabName) {
+    state.tab = tabName;
+    document.querySelectorAll(".tbtn").forEach((b) => {
+      b.classList.toggle("active", b.dataset.tab === tabName);
+    });
+    $("tab-player").classList.toggle("hidden", tabName !== "player");
+    $("tab-youtube").classList.toggle("hidden", tabName !== "youtube");
+    $("tab-cal").classList.toggle("hidden", tabName !== "cal");
+  }
+
+  // Sleep Timer (Off -> 30 -> 60 -> 90 -> 120)
+  const SLEEP_STEPS = [0, 30, 60, 90, 120];
+  function cycleSleepTimer() {
+    const idx = (SLEEP_STEPS.indexOf(state.sleepMins) + 1) % SLEEP_STEPS.length;
+    state.sleepMins = SLEEP_STEPS[idx];
+    state.sleepEndTs = state.sleepMins > 0 ? (Date.now() + state.sleepMins * 60000) : 0;
+    updateSleepBadge();
+  }
+
+  function updateSleepBadge() {
+    if (state.sleepMins <= 0 || state.sleepEndTs <= 0) {
+      badgeSleep.textContent = "SLEEP: OFF";
+      btnSleepCycle.textContent = "⏰ Sleep: ปิด";
+      return;
+    }
+    const remMs = state.sleepEndTs - Date.now();
+    if (remMs <= 0) {
+      state.sleepMins = 0;
+      state.sleepEndTs = 0;
+      if (!mediaVideo.paused) mediaVideo.pause();
+      if (!mediaAudio.paused) mediaAudio.pause();
+      if (ytFrame.src) ytFrame.src = "about:blank";
+      badgeSleep.textContent = "SLEEP: PAUSED";
+      btnSleepCycle.textContent = "⏰ ครบเวลาแล้ว (หยุดให้แล้ว)";
+      return;
+    }
+    const mins = Math.ceil(remMs / 60000);
+    badgeSleep.textContent = "SLEEP: " + mins + "m";
+    btnSleepCycle.textContent = "⏰ Sleep: อีก " + mins + " นาที";
+  }
+  setInterval(updateSleepBadge, 5000);
+
+  // =========================================================================
+  // 6. MAIN RENDER LOOP (Eco Battery Cap + Zero-Warp Action Guard)
+  // =========================================================================
+  function fitCanvasToSource(w, h) {
+    if (!w || !h) return;
+    // Cap internal WebGL surface to <= 1600px wide for cool IPS LCD Tablet GPU load
+    const maxW = 1440;
+    const scale = w > maxW ? (maxW / w) : 1.0;
+    const tw = Math.max(2, Math.round(w * scale));
+    const th = Math.max(2, Math.round(h * scale));
+    if (glCanvas.width !== tw || glCanvas.height !== th) {
+      glCanvas.width = tw;
+      glCanvas.height = th;
+      if (gl) gl.viewport(0, 0, tw, th);
+    }
+  }
+
+  function renderOnce(nowMs) {
+    if (!gl || !glProg) return;
+    let src = null;
+    if (state.sourceMode === "demo") {
+      drawDemoScene(nowMs);
+      fitCanvasToSource(demoCanvas.width, demoCanvas.height);
+      src = demoCanvas;
+    } else if (state.sourceMode === "video") {
+      if (mediaVideo.readyState >= 2) {
+        fitCanvasToSource(mediaVideo.videoWidth, mediaVideo.videoHeight);
+        src = mediaVideo;
+      }
+    } else if (state.sourceMode === "image" && state.loadedImage) {
+      fitCanvasToSource(state.loadedImage.naturalWidth, state.loadedImage.naturalHeight);
+      src = state.loadedImage;
+    } else if (state.sourceMode === "audio") {
+      drawAudioVisual(nowMs);
+      fitCanvasToSource(demoCanvas.width, demoCanvas.height);
+      src = demoCanvas;
+    }
+    if (!src) return;
+
+    const delta = measureMotionDelta(src, nowMs);
+    const p = PRESETS[state.preset] || PRESETS.OLED_DEPTH;
+
+    gl.bindTexture(gl.TEXTURE_2D, glTex);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src);
+
+    gl.uniform1i(U.u_tex, 0);
+    gl.uniform2f(U.u_texel, 1.0 / glCanvas.width, 1.0 / glCanvas.height);
+    gl.uniform1f(U.u_toe, p.toe);
+    gl.uniform1f(U.u_lift, p.lift);
+    gl.uniform1f(U.u_peak, p.peak);
+    gl.uniform1f(U.u_sharp, state.preset === "NATIVE_RAW" ? 0.0 : state.sharpOverride);
+    gl.uniform1f(U.u_halo, p.halo);
+    gl.uniform1f(U.u_moire, state.preset === "NATIVE_RAW" ? 0.0 : state.moireScale);
+    gl.uniform1f(U.u_damp, p.damp);
+    gl.uniform1f(U.u_vib, p.vib);
+    gl.uniform3f(U.u_wb, p.wb[0], p.wb[1], p.wb[2]);
+    gl.uniform1f(U.u_warm, state.preset === "NATIVE_RAW" ? 0.0 : state.warmOverride);
+    gl.uniform1f(U.u_split, state.split);
+
+    gl.drawArrays(gl.TRIANGLES, 0, 6);
+
+    state.framesInSec++;
+    if (nowMs - state.lastFrameCountTs >= 1000) {
+      state.fpsSmooth = state.framesInSec;
+      state.framesInSec = 0;
+      state.lastFrameCountTs = nowMs;
+      const mpix = ((glCanvas.width * glCanvas.height * state.fpsSmooth) / 1e6).toFixed(1);
+      hudFps.textContent = "FPS: " + state.fpsSmooth + " | " + mpix + " MPix/s (" + glCanvas.width + "x" + glCanvas.height + ")";
+      hudMoire.textContent = "Moiré Gate: " + Math.round(state.moireScale * 100) + "% | Motion: " + delta.toFixed(3);
+    }
+  }
+
+  function drawAudioVisual(nowMs) {
+    const W = demoCanvas.width, H = demoCanvas.height;
+    const ctx = demoCtx;
+    const t = nowMs * 0.002;
+    ctx.fillStyle = "#0b101b";
+    ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = "#38bdf8";
+    for (let i = 0; i < 32; i++) {
+      const bh = 40 + Math.abs(Math.sin(t + i * 0.35)) * 220;
+      ctx.fillRect(80 + i * 35, H * 0.65 - bh, 22, bh);
+    }
+    ctx.fillStyle = "#f8fafc";
+    ctx.font = "bold 28px system-ui";
+    ctx.fillText("6-BYTE 3D AUDIO DSP ACTIVE — " + state.dsp, 80, 120);
+  }
+
+  function mainLoop(nowMs) {
+    requestAnimationFrame(mainLoop);
+    pollGamepad(nowMs);
+
+    if (state.tab === "cal") {
+      drawCalibrationCard(nowMs);
+      return;
+    }
+    if (state.tab !== "player") return;
+
+    // Zero GPU idle burn when paused or static image
+    if (state.sourceMode === "video" && mediaVideo.paused) {
+      badgeGuard.textContent = "IDLE 0.0 MPix/s";
+      return;
+    }
+    if (state.sourceMode === "image") {
+      badgeGuard.textContent = "STILL 0.0 MPix/s";
+      return;
+    }
+
+    // Eco Battery Cap ONLY in NIGHT_BED AND ONLY when no fast action detected!
+    const p = PRESETS[state.preset] || PRESETS.OLED_DEPTH;
+    const actionActive = nowMs < state.actionLockUntil;
+    if (p.ecoCap > 0 && !actionActive) {
+      const minInterval = 1000.0 / p.ecoCap;
+      if (nowMs - state.lastRenderTs < minInterval) return;
+      badgeGuard.textContent = "ECO COOL 30p";
+    } else if (p.ecoCap > 0 && actionActive) {
+      badgeGuard.textContent = "ANTI-WARP 60p!";
+    } else {
+      badgeGuard.textContent = "ZERO-WARP 60p";
+    }
+
+    state.lastRenderTs = nowMs;
+    renderOnce(nowMs);
+  }
+  requestAnimationFrame(mainLoop);
+
+  // =========================================================================
+  // 7. FILE LOADING & MEDIA TRANSPORT
+  // =========================================================================
+  function fmtTime(sec) {
+    if (!isFinite(sec) || sec < 0) return "00:00";
+    const s = Math.floor(sec);
+    const m = Math.floor(s / 60);
+    const r = s % 60;
+    return String(m).padStart(2, "0") + ":" + String(r).padStart(2, "0");
+  }
+
+  function stopCurrentMedia() {
+    mediaVideo.pause();
+    mediaAudio.pause();
+    if (state.mediaUrl) { URL.revokeObjectURL(state.mediaUrl); state.mediaUrl = null; }
+  }
+
+  btnOpenFile.addEventListener("click", () => fileInput.click());
+  fileInput.addEventListener("change", (ev) => {
+    const f = ev.target.files && ev.target.files[0];
+    if (!f) return;
+    stopCurrentMedia();
+    const url = URL.createObjectURL(f);
+    state.mediaUrl = url;
+    const type = f.type || "";
+
+    if (type.startsWith("image/")) {
+      state.sourceMode = "image";
+      seekWrap.classList.add("hidden");
+      badgeMode.textContent = "PHOTO";
+      const img = new Image();
+      img.onload = () => {
+        state.loadedImage = img;
+        renderOnce(performance.now());
+      };
+      img.src = url;
+    } else if (type.startsWith("audio/")) {
+      state.sourceMode = "audio";
+      seekWrap.classList.remove("hidden");
+      badgeMode.textContent = "AUDIO DSP";
+      mediaAudio.src = url;
+      ensureAudioDSP(mediaAudio);
+      mediaAudio.play().catch(() => {});
+    } else {
+      state.sourceMode = "video";
+      seekWrap.classList.remove("hidden");
+      badgeMode.textContent = "VIDEO WEBGL";
+      mediaVideo.src = url;
+      ensureAudioDSP(mediaVideo);
+      mediaVideo.play().catch(() => {});
+    }
+  });
+
+  btnDemoScene.addEventListener("click", () => {
+    stopCurrentMedia();
+    state.sourceMode = "demo";
+    seekWrap.classList.add("hidden");
+    badgeMode.textContent = "DEMO LAB";
+  });
+
+  function activeMedia() {
+    return state.sourceMode === "audio" ? mediaAudio : mediaVideo;
+  }
+
+  btnPlayPause.addEventListener("click", () => {
+    const m = activeMedia();
+    if (state.sourceMode === "video" || state.sourceMode === "audio") {
+      if (m.paused) { ensureAudioDSP(m); m.play().catch(() => {}); }
+      else m.pause();
+    }
+  });
+
+  function updateSeekUI() {
+    if (state.sourceMode !== "video" && state.sourceMode !== "audio") return;
+    const m = activeMedia();
+    if (m.duration > 0) {
+      seekBar.value = String(Math.round((m.currentTime / m.duration) * 1000));
+      seekTime.textContent = fmtTime(m.currentTime) + " / " + fmtTime(m.duration);
+    }
+  }
+  mediaVideo.addEventListener("timeupdate", updateSeekUI);
+  mediaAudio.addEventListener("timeupdate", updateSeekUI);
+  seekBar.addEventListener("input", () => {
+    const m = activeMedia();
+    if (m.duration > 0) m.currentTime = (Number(seekBar.value) / 1000) * m.duration;
+  });
+
+  // Touch & Mouse interactive wipe directly on stage canvas
+  function updateWipeFromClientX(clientX) {
+    const rect = stageWrap.getBoundingClientRect();
+    const frac = Math.max(0.0, Math.min(1.0, (clientX - rect.left) / Math.max(rect.width, 1)));
+    state.split = frac;
+    syncWipeUI();
+    if (state.sourceMode === "image") renderOnce(performance.now());
+  }
+  stageWrap.addEventListener("pointerdown", (e) => {
+    if (state.split > 0.01 && state.split < 0.99) {
+      state.draggingWipe = true;
+      stageWrap.setPointerCapture(e.pointerId);
+      updateWipeFromClientX(e.clientX);
+    }
+  });
+  stageWrap.addEventListener("pointermove", (e) => {
+    if (state.draggingWipe) updateWipeFromClientX(e.clientX);
+  });
+  stageWrap.addEventListener("pointerup", () => { state.draggingWipe = false; });
+
+  btnToggleSplit.addEventListener("click", () => {
+    state.split = (state.split > 0.95) ? 0.50 : 1.00;
+    syncWipeUI();
+    if (state.sourceMode === "image") renderOnce(performance.now());
+  });
+  rngSplit.addEventListener("input", () => {
+    state.split = Number(rngSplit.value) / 100.0;
+    syncWipeUI();
+    if (state.sourceMode === "image") renderOnce(performance.now());
+  });
+  rngMoire.addEventListener("input", () => {
+    state.moireScale = Number(rngMoire.value) / 100.0;
+    valMoire.textContent = rngMoire.value + "%";
+    if (state.sourceMode === "image") renderOnce(performance.now());
+  });
+  rngSharp.addEventListener("input", () => {
+    state.sharpOverride = Number(rngSharp.value) / 100.0;
+    valSharp.textContent = rngSharp.value + "%";
+    if (state.sourceMode === "image") renderOnce(performance.now());
+  });
+  rngWarm.addEventListener("input", () => {
+    state.warmOverride = Number(rngWarm.value) / 100.0;
+    valWarm.textContent = rngWarm.value + "%";
+    if (state.sourceMode === "image") renderOnce(performance.now());
+  });
+
+  btnFullscreen.addEventListener("click", () => {
+    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    else if (stageWrap.requestFullscreen) stageWrap.requestFullscreen().catch(() => {});
+  });
+  btnSleepCycle.addEventListener("click", cycleSleepTimer);
+
+  document.querySelectorAll(".pbtn").forEach((b) => {
+    b.addEventListener("click", () => applyPreset(b.dataset.preset));
+  });
+  document.querySelectorAll(".tbtn").forEach((b) => {
+    b.addEventListener("click", () => setTab(b.dataset.tab));
+  });
+  document.querySelectorAll(".dsp-btn").forEach((b) => {
+    b.addEventListener("click", () => {
+      if (state.sourceMode === "video") ensureAudioDSP(mediaVideo);
+      else if (state.sourceMode === "audio") ensureAudioDSP(mediaAudio);
+      applyDspProfile(b.dataset.dsp);
+    });
+  });
+
+  // =========================================================================
+  // 8. YOUTUBE SOVEREIGN ZERO-COPY STAGE (Safe DOM Only)
+  // =========================================================================
+  const FAV_KEY = "craftsman_tablet_ips_yt_favs_v1";
+  const DEFAULT_FAVS = [
+    { title: "4K HDR Nature 60p", id: "LXb3EKWsInQ" },
+    { title: "Lo-Fi Relax", id: "jfKfPfyJRdk" }
+  ];
+
+  function parseYtId(raw) {
+    const s = (raw || "").trim();
+    if (/^[A-Za-z0-9_-]{11}$/.test(s)) return s;
+    const m = s.match(/(?:v=|youtu\.be\/|embed\/|shorts\/|live\/)([A-Za-z0-9_-]{11})/);
+    return m ? m[1] : null;
+  }
+
+  function loadYtVideo(id) {
+    if (!id) return;
+    ytFrame.src = "https://www.youtube-nocookie.com/embed/" + encodeURIComponent(id) + "?autoplay=1&rel=0&playsinline=1";
+  }
+
+  function getFavs() {
+    try {
+      const parsed = JSON.parse(localStorage.getItem(FAV_KEY) || "null");
+      if (Array.isArray(parsed) && parsed.length) return parsed;
+    } catch (_) {}
+    return DEFAULT_FAVS.slice();
+  }
+
+  function saveFavs(list) {
+    try { localStorage.setItem(FAV_KEY, JSON.stringify(list)); } catch (_) {}
+  }
+
+  function renderFavs() {
+    while (favGrid.firstChild) favGrid.removeChild(favGrid.firstChild);
+    const list = getFavs();
+    list.forEach((item, idx) => {
+      const card = document.createElement("div");
+      card.className = "fav-card";
+      const openBtn = document.createElement("button");
+      openBtn.className = "fav-open";
+      openBtn.textContent = "▶️ " + item.title;
+      openBtn.addEventListener("click", () => {
+        ytInput.value = item.id;
+        loadYtVideo(item.id);
+      });
+      const delBtn = document.createElement("button");
+      delBtn.className = "fav-del";
+      delBtn.textContent = "✕";
+      delBtn.addEventListener("click", () => {
+        const cur = getFavs();
+        cur.splice(idx, 1);
+        saveFavs(cur);
+        renderFavs();
+      });
+      card.appendChild(openBtn);
+      card.appendChild(delBtn);
+      favGrid.appendChild(card);
+    });
+  }
+
+  $("btnYtLoad").addEventListener("click", () => {
+    const id = parseYtId(ytInput.value);
+    if (id) loadYtVideo(id);
+    else window.open("https://m.youtube.com/results?search_query=" + encodeURIComponent(ytInput.value.trim()), "_blank");
+  });
+  $("btnYtFav").addEventListener("click", () => {
+    const id = parseYtId(ytInput.value);
+    if (!id) return;
+    const name = prompt("ตั้งชื่อปุ่มช่องโปรด:", "YouTube " + id.slice(0, 6));
+    if (!name) return;
+    const cur = getFavs();
+    cur.unshift({ title: name.slice(0, 26), id });
+    saveFavs(cur.slice(0, 16));
+    renderFavs();
+  });
+  $("btnYtOpenApp").addEventListener("click", () => window.open("https://m.youtube.com", "_blank"));
+  $("btnYtFs").addEventListener("click", () => {
+    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    else if (ytBox.requestFullscreen) ytBox.requestFullscreen().catch(() => {});
+  });
+  renderFavs();
+
+  // =========================================================================
+  // 9. IPS LCD CALIBRATION & BALL 30p vs 60p PHYSICS LAB
+  // =========================================================================
+  const calCtx = calCanvas.getContext("2d", { alpha: false });
+  document.querySelectorAll("[data-card]").forEach((b) => {
+    b.addEventListener("click", () => {
+      state.calCard = b.dataset.card;
+      document.querySelectorAll("[data-card]").forEach((x) => x.classList.toggle("active", x === b));
+    });
+  });
+
+  function drawCalibrationCard(nowMs) {
+    const W = calCanvas.width, H = calCanvas.height;
+    const ctx = calCtx;
+    ctx.fillStyle = "#0a0d14";
+    ctx.fillRect(0, 0, W, H);
+
+    if (state.calCard === "ball") {
+      // Top lane: quantized 30 FPS ball | Bottom lane: smooth native 60+ FPS ball
+      const t60 = nowMs * 0.001;
+      const t30 = Math.floor(t60 * 30.0) / 30.0;
+      const speed = 780;
+      ctx.fillStyle = "#163b1c";
+      ctx.fillRect(0, 0, W, H * 0.49);
+      ctx.fillStyle = "#1b4a22";
+      ctx.fillRect(0, H * 0.51, W, H * 0.49);
+      ctx.fillStyle = "#000";
+      ctx.fillRect(0, H * 0.49, W, H * 0.02);
+
+      const drawBall = (x, y, label) => {
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath();
+        ctx.arc(x, y, 32, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = "#0f172a";
+        ctx.stroke();
+        ctx.fillStyle = "#f8fafc";
+        ctx.font = "bold 22px system-ui";
+        ctx.fillText(label, 28, y - 90);
+      };
+      drawBall(((t30 * speed) % (W + 80)) - 40, H * 0.27, "TOP: 30 FPS (Stroboscopic Step — Eco Cap)");
+      drawBall(((t60 * speed) % (W + 80)) - 40, H * 0.77, "BOTTOM: NATIVE 60+ FPS (Smooth Sports Physics)");
+    } else if (state.calCard === "moire") {
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = "#000000";
+      for (let x = 0; x < W / 2; x += 2) ctx.fillRect(x, 0, 1, H / 2);
+      for (let y = 0; y < H / 2; y += 2) ctx.fillRect(W / 2, y, W / 2, 1);
+      for (let y = H / 2; y < H; y += 2) {
+        for (let x = 0; x < W / 2; x += 2) ctx.fillRect(x + ((y >> 1) & 1), y, 1, 1);
+      }
+      // Clean step circles in bottom right
+      ctx.fillStyle = "#111827";
+      ctx.fillRect(W / 2, H / 2, W / 2, H / 2);
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = 2;
+      for (let r = 20; r < 160; r += 20) {
+        ctx.beginPath();
+        ctx.arc(W * 0.75, H * 0.75, r, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+    } else if (state.calCard === "shadow") {
+      const cols = 16, rows = 4;
+      const cw = W / cols, ch = H / rows;
+      for (let i = 0; i < 64; i++) {
+        const v = Math.round((i / 63) * 255);
+        ctx.fillStyle = "rgb(" + v + "," + v + "," + v + ")";
+        const x = (i % cols) * cw;
+        const y = Math.floor(i / cols) * ch;
+        ctx.fillRect(x, y, cw + 1, ch + 1);
+        ctx.fillStyle = v > 128 ? "#000" : "#888";
+        ctx.font = "bold 14px monospace";
+        ctx.fillText(String(i), x + 8, y + 22);
+      }
+    } else if (state.calCard === "skin") {
+      const sw = [
+        ["D65 WHITE", "#ffffff"], ["WARM D65", "#fff4e6"], ["ASIAN SKIN L", "#e8c0a0"],
+        ["ASIAN SKIN M", "#c69272"], ["LEAF GREEN", "#447a44"], ["SKY BLUE", "#5a9bd4"],
+        ["PURE RED", "#d93838"], ["PURE BLACK", "#08090c"]
+      ];
+      const w = W / sw.length;
+      sw.forEach((item, i) => {
+        ctx.fillStyle = item[1];
+        ctx.fillRect(i * w, 0, w + 1, H);
+        ctx.fillStyle = (i < 4) ? "#111" : "#fff";
+        ctx.font = "bold 16px system-ui";
+        ctx.fillText(item[0], i * w + 12, H - 28);
+      });
+    }
+  }
+
+  // IPS LCD Tablet Quad Speaker L / R / Center Sweep Test
+  $("btnSpeakerSweep").addEventListener("click", () => {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    const ac = new AC();
+    const steps = [
+      { pan: -1, freq: 330, dur: 0.45 },
+      { pan:  1, freq: 440, dur: 0.45 },
+      { pan:  0, freq: 554, dur: 0.45 },
+      { pan:  0, freq: 110, dur: 0.60 }
+    ];
+    let t = ac.currentTime + 0.05;
+    steps.forEach((st) => {
+      const osc = ac.createOscillator();
+      const g = ac.createGain();
+      const panner = ac.createStereoPanner ? ac.createStereoPanner() : null;
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(st.freq, t);
+      g.gain.setValueAtTime(0.001, t);
+      g.gain.exponentialRampToValueAtTime(0.18, t + 0.04);
+      g.gain.exponentialRampToValueAtTime(0.001, t + st.dur);
+      osc.connect(g);
+      if (panner) {
+        panner.pan.setValueAtTime(st.pan, t);
+        g.connect(panner);
+        panner.connect(ac.destination);
+      } else {
+        g.connect(ac.destination);
+      }
+      osc.start(t);
+      osc.stop(t + st.dur + 0.02);
+      t += st.dur + 0.12;
+    });
+    setTimeout(() => ac.close().catch(() => {}), 2600);
+  });
+
+  // =========================================================================
+  // 10. W3C GAMEPAD API BONUS (Pro Controller / BT Pad Couch Control)
+  // =========================================================================
+  const PRESET_KEYS = Object.keys(PRESETS);
+  const DSP_KEYS = ["OFF", "VELVET", "CRYSTAL", "WIDE3D", "BASS"];
+  let lastPadActionTs = 0;
+
+  function pollGamepad(nowMs) {
+    if (!navigator.getGamepads) return;
+    const pads = navigator.getGamepads();
+    let activePad = null;
+    for (let i = 0; i < pads.length; i++) {
+      if (pads[i] && pads[i].connected) { activePad = pads[i]; break; }
+    }
+    if (!activePad) {
+      badgePad.textContent = "PAD: IDLE";
+      return;
+    }
+    badgePad.textContent = "PAD: ON";
+    if (nowMs - lastPadActionTs < 260) return;
+    const b = activePad.buttons;
+    const pressed = (idx) => b[idx] && b[idx].pressed;
+    if (pressed(4) || pressed(14)) { // L1 / D-Left -> prev preset
+      const i = (PRESET_KEYS.indexOf(state.preset) - 1 + PRESET_KEYS.length) % PRESET_KEYS.length;
+      applyPreset(PRESET_KEYS[i]);
+      lastPadActionTs = nowMs;
+    } else if (pressed(5) || pressed(15)) { // R1 / D-Right -> next preset
+      const i = (PRESET_KEYS.indexOf(state.preset) + 1) % PRESET_KEYS.length;
+      applyPreset(PRESET_KEYS[i]);
+      lastPadActionTs = nowMs;
+    } else if (pressed(0)) { // A -> Play/Pause
+      btnPlayPause.click();
+      lastPadActionTs = nowMs;
+    } else if (pressed(3)) { // Y -> Split A/B
+      btnToggleSplit.click();
+      lastPadActionTs = nowMs;
+    } else if (pressed(2)) { // X -> Cycle 6-Byte Audio DSP
+      const i = (DSP_KEYS.indexOf(state.dsp) + 1) % DSP_KEYS.length;
+      applyDspProfile(DSP_KEYS[i]);
+      lastPadActionTs = nowMs;
+    }
+  }
+
+  // Boot defaults
+  applyPreset("OLED_DEPTH");
+  syncWipeUI();
+})();
+</script>
+</body>
+</html>

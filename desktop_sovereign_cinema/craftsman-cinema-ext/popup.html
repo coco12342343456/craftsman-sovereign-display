@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8" />
+<title>Craftsman Sovereign Cinema</title>
+<style>
+  body { width: 290px; margin: 0; padding: 14px; background: #0a0f1a; color: #e2e8f0; font-family: system-ui, sans-serif; }
+  h3 { margin: 0 0 6px; color: #38bdf8; font-size: 15px; }
+  #tel { font: 11.5px monospace; color: #4ade80; margin-bottom: 10px; }
+  .lbl { font-size: 11.5px; color: #94a3b8; margin: 8px 0 4px; }
+  .row { display: flex; flex-wrap: wrap; gap: 5px; }
+  button { padding: 6px 9px; border-radius: 6px; border: 1px solid #334155; background: #1e293b; color: #f8fafc; font-size: 12px; cursor: pointer; }
+  button.on { background: #15803d; border-color: #4ade80; font-weight: 700; }
+  button.aon { background: #0369a1; border-color: #38bdf8; font-weight: 700; }
+  label { display: flex; align-items: center; gap: 6px; margin-top: 8px; font-size: 12px; cursor: pointer; }
+  .foot { margin-top: 10px; font-size: 11px; color: #64748b; }
+</style>
+</head>
+<body>
+  <h3>🍊 Craftsman Sovereign Cinema</h3>
+  <div id="tel">Connecting to YouTube / Netflix tab...</div>
+  <div class="lbl">VIDEO (DirectComposition Zero-Copy):</div>
+  <div class="row" id="vRow"></div>
+  <label><input id="strict6" type="checkbox" /> Auto-Lock YouTube HD 1080p/4K</label>
+  <div class="lbl">AUDIO (jk 6-Byte DSP):</div>
+  <div class="row" id="aRow"></div>
+  <div class="foot">Auto-On ทุกครั้งที่เปิด YouTube / Netflix | กด Alt+Shift+C เปิด HUD บนจอ</div>
+  <script src="popup.js"></script>
+</body>
+</html>

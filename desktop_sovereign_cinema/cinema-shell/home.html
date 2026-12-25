@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Craftsman Sovereign Cinema — Home</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    min-height: 100vh; background: radial-gradient(circle at top, #0f1c2e 0%, #06090f 70%);
+    color: #e2e8f0; font-family: system-ui, -apple-system, sans-serif;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 28px;
+  }
+  .logo { color: #38bdf8; font-size: 32px; font-weight: 900; letter-spacing: 0.5px; margin-bottom: 6px; }
+  .sub { color: #94a3b8; font-size: 14px; margin-bottom: 34px; text-align: center; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 18px; width: 100%; max-width: 820px; }
+  a.card {
+    text-decoration: none; color: #fff; padding: 28px 22px; border-radius: 16px;
+    border: 2px solid #1e293b; background: rgba(15, 23, 42, 0.85);
+    display: flex; flex-direction: column; gap: 10px; transition: transform 0.15s, border-color 0.15s;
+  }
+  a.card:hover, a.card:focus { transform: translateY(-4px); outline: none; }
+  a.yt { border-color: #dc2626; } a.yt:hover, a.yt:focus { background: #2a0d12; border-color: #f87171; }
+  a.nf { border-color: #b91c1c; } a.nf:hover, a.nf:focus { background: #260a0d; border-color: #ef4444; }
+  a.ym { border-color: #0284c7; } a.ym:hover, a.ym:focus { background: #0a1f33; border-color: #38bdf8; }
+  .icon { font-size: 36px; }
+  .title { font-size: 22px; font-weight: 800; }
+  .desc { font-size: 13px; color: #cbd5e1; line-height: 1.5; }
+  .pill {
+    margin-top: auto; align-self: flex-start; font-size: 11.5px; font-weight: 700;
+    padding: 4px 9px; border-radius: 99px; background: rgba(16, 185, 129, 0.18); color: #6ee7b7; border: 1px solid #10b981;
+  }
+  .foot {
+    margin-top: 34px; font-size: 13px; color: #64748b; text-align: center; line-height: 1.7;
+  }
+  code { background: #1e293b; color: #7dd3fc; padding: 2px 6px; border-radius: 5px; }
+</style>
+</head>
+<body>
+  <div class="logo">🍊 CRAFTSMAN SOVEREIGN CINEMA</div>
+  <div class="sub">100% Built by jk (jksakkiw) &amp; Team Craftsman — Auto-On 6-bit Video + 6-Byte 3D Audio DSP | Zero Chrome Bloat</div>
+  <div class="cards">
+    <a class="card yt" href="https://www.youtube.com">
+      <div class="icon">▶</div>
+      <div class="title">YouTube</div>
+      <div class="desc">ภาพ 6-bit Perceptual + 5-Tap GPU คมกริบ + เสียง 6-Byte DSP (VELVET / 3D WIDE) ทำงานออโต้ทันที</div>
+      <span class="pill">VIDEO + AUDIO AUTO-ON</span>
+    </a>
+    <a class="card nf" href="https://www.netflix.com">
+      <div class="icon">🎬</div>
+      <div class="title">Netflix</div>
+      <div class="desc">ภาพ 6-bit GPU Compositor (รองรับ DRM ไม่จอดำ) + แก้แสงฟ้า D65 + ยกเงา Single-LCD ออโต้</div>
+      <span class="pill">DRM-SAFE 6-BIT AUTO-ON</span>
+    </a>
+    <a class="card ym" href="https://music.youtube.com">
+      <div class="icon">🎧</div>
+      <div class="title">YouTube Music</div>
+      <div class="desc">เปิดฟังเพลงเบาๆ คู่เล่นเกม/แชท พร้อมสูตรเสียง 6-Byte DSP ของ jk (กินแรมน้อยกว่า Chrome มาก)</div>
+      <span class="pill">LIGHTWEIGHT 6-BYTE DSP</span>
+    </a>
+  </div>
+  <div class="foot">
+    กด <code>Alt+Shift+C</code> เปิดแผงปรับภาพ/เสียง &nbsp;|&nbsp;
+    กด <code>Alt+Shift+V</code> สลับโหมดภาพ (Cinema / Razor / Night / Off) &nbsp;|&nbsp;
+    กด <code>F11</code> เต็มจอ &nbsp;|&nbsp;
+    กด <code>Win+K</code> แคสต์ขึ้น <b>1-LCD Android Projector</b>
+  </div>
+</body>
+</html>

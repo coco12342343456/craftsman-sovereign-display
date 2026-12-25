@@ -1,0 +1,37 @@
+# ============================================================================
+# mpv-android config — Craftsman MARATHON 12h + Long-Throw 3-4m (1-LCD Projector A2)
+# Hardware: Allwinner H713 (4x A53 32-bit), Mali-G31 MP2, 1 GB RAM, 1280x720 LCD
+# Paste into mpv-android -> Settings -> Advanced -> Edit mpv.conf
+# ============================================================================
+
+# 1) Zero-copy CedarX hardware decode + ultra-cool Mali-G31 OpenGL ES
+vo=gpu
+gpu-api=opengl
+hwdec=mediacodec
+
+# 2) Ultra-Cool 12-Hour Scaling (bilinear uses ~55% less GPU heat than catmull_rom;
+#    our Craftsman shader already handles de-block + elder clarity in 1 single pass!)
+scale=bilinear
+dscale=bilinear
+cscale=bilinear
+
+# 3) Smooth anti-judder cadence (for coolest possible 12h non-stop thermal run,
+#    you may also set interpolation=no to save another ~25% GPU bandwidth!)
+video-sync=display-resample
+interpolation=yes
+tscale=oversample
+
+# 4) Let our 6-bit Temporal IGN shader own the 64 panel levels
+dither=no
+
+# 5) Strict 12-Hour Anti-OOM RAM Guard for 1 GB RAM H713 (zero lag after hour 8!)
+cache=yes
+demuxer-max-bytes=24MiB
+demuxer-max-back-bytes=6MiB
+
+# 6) Default Active Shader: Long-Throw 3-4m Elder-Clear Vibrant Anti-Glare
+#    Check your actual BT folder: /storage/emulated/0/bluetooth/ or /Download/
+glsl-shaders=/storage/emulated/0/bluetooth/craftsman_marathon_34m.txt
+
+# -> To switch to Ceiling 1m Night Comfort mode, comment the line above (#) and uncomment below:
+# glsl-shaders=/storage/emulated/0/bluetooth/craftsman_ceiling_1m.txt

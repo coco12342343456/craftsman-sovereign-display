@@ -1,0 +1,15 @@
+[package]
+name = "craftsman-cinema-shell"
+version = "2.0.0"
+edition = "2021"
+license = "MIT"
+description = "Craftsman Sovereign Cinema Shell — Auto-On 6-bit Video + 6-Byte Audio DSP for YouTube & Netflix (Zero Chrome Bloat)"
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+
+[dependencies]
+tao = "0.30"
+wry = "0.47"

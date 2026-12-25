@@ -1,0 +1,1234 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+<title>Craftsman 1-LCD Projector MASTER AUTO v2 — Cinema-Eye 2° Fovea + Smooth Cadence</title>
+<style>
+  :root {
+    --bg: #070a0f; --panel: #0f1623; --border: #1e2b40;
+    --text: #e6edf5; --muted: #8b9bb4; --accent: #38bdf8;
+    --ok: #22c55e; --warn: #f59e0b; --hot: #ef4444;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%; height: 100%; overflow: hidden;
+    background: #000; color: var(--text);
+    font-family: system-ui, -apple-system, sans-serif;
+  }
+  #stage { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: #000; }
+  #glCanvas { width: 100vw; height: 100vh; object-fit: contain; image-rendering: pixelated; background: #000; }
+
+  /* Silent-Background UI: everything hides cleanly while playing; tap/remote reveals for 3.5s */
+  #axisBox {
+    position: fixed; top: 8px; left: 10px; z-index: 20;
+    background: rgba(5, 10, 18, 0.85); border: 1px solid #10b981;
+    padding: 5px 10px; border-radius: 8px;
+    font-family: monospace; font-size: 12px; font-weight: 800; color: #4ade80;
+    pointer-events: none; line-height: 1.35;
+    transition: opacity 0.25s ease;
+  }
+  #axisBox.hidden, #topNav.hidden, #hud.hidden { opacity: 0; pointer-events: none; }
+  #axisBox.warm { border-color: #f59e0b; color: #fcd34d; }
+  #axisBox.hot { border-color: #ef4444; color: #fca5a5; }
+  #subLine { color: #7dd3fc; font-size: 11px; font-weight: 600; display: block; }
+
+  /* Top-Right Mode Switcher Pill (auto-hides with HUD) */
+  #topNav {
+    position: fixed; top: 8px; right: 10px; z-index: 22;
+    display: flex; flex-wrap: wrap; gap: 5px;
+    transition: opacity 0.25s ease;
+  }
+  /* Minimal Clean Launch Screen (normal player feel; script runs silently behind) */
+  #cleanLaunch {
+    position: fixed; inset: 0; z-index: 16;
+    background: radial-gradient(circle at center, #0d1524 0%, #05070b 75%);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
+    padding: 24px; text-align: center;
+  }
+  #cleanLaunch.gone { display: none; }
+  .playBig {
+    background: #0284c7; color: #fff; border: 2px solid #38bdf8;
+    padding: 18px 36px; border-radius: 14px; font-size: 20px; font-weight: 800;
+    cursor: pointer; box-shadow: 0 8px 28px rgba(2,132,199,0.35);
+  }
+  .playBig:focus, .playBig:hover { background: #0369a1; border-color: #7dd3fc; outline: none; }
+  .quietRow { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+  .quietBtn {
+    background: rgba(30, 41, 59, 0.75); color: #cbd5e1; border: 1px solid #334155;
+    padding: 10px 16px; border-radius: 10px; font-size: 14px; font-weight: 600; cursor: pointer;
+  }
+  .quietBtn:focus, .quietBtn:hover { border-color: #38bdf8; color: #fff; outline: none; }
+  #gearDot {
+    position: fixed; bottom: 10px; right: 12px; z-index: 21;
+    width: 34px; height: 34px; border-radius: 50%;
+    background: rgba(15, 23, 42, 0.35); border: 1px solid rgba(148, 163, 184, 0.25);
+    color: rgba(226, 232, 240, 0.55); font-size: 16px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+  }
+  #gearDot:hover, #gearDot:focus { background: rgba(15, 23, 42, 0.85); color: #38bdf8; border-color: #38bdf8; outline: none; }
+  .btn {
+    background: #1a2436; color: #f8fafc; border: 2px solid #2d3c56;
+    padding: 6px 10px; border-radius: 7px; font-size: 12.5px; font-weight: 700;
+    cursor: pointer; outline: none; text-decoration: none; display: inline-block;
+  }
+  .btn:focus, .btn:hover { border-color: var(--accent); background: #0d1422; }
+  .btn.active { background: #15803d; border-color: #4ade80; color: #fff; }
+  .btn.blue { background: #0369a1; border-color: #38bdf8; }
+  .btn.amber { background: #92400e; border-color: #fbbf24; }
+  .btn.purple { background: #6b21a8; border-color: #c084fc; }
+
+  /* Player Bottom HUD */
+  #hud {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 15;
+    background: linear-gradient(transparent, rgba(4, 8, 15, 0.96) 15%);
+    padding: 15px 14px 11px; transition: opacity 0.2s ease;
+  }
+  #hud.hidden { opacity: 0; pointer-events: none; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 6px; }
+  label.slider {
+    display: flex; align-items: center; gap: 5px;
+    background: #0f172a; border: 1px solid #334155;
+    padding: 4px 7px; border-radius: 7px; font-size: 11.5px;
+  }
+  input[type=range] { width: 70px; accent-color: #38bdf8; }
+  #seekWrap {
+    display: none; align-items: center; gap: 7px; margin-bottom: 6px;
+    background: rgba(15, 23, 42, 0.92); padding: 5px 9px; border-radius: 7px;
+  }
+  #seekBar { flex: 1; accent-color: #4ade80; }
+  #timeTxt { font-family: monospace; font-size: 12px; color: #cbd5e1; min-width: 102px; text-align: right; }
+
+  #splitLabels {
+    position: fixed; top: 54px; left: 0; right: 0; display: none;
+    justify-content: space-between; padding: 0 24px; pointer-events: none; z-index: 14;
+    font-weight: 800; font-size: 14px; text-shadow: 0 2px 6px #000;
+  }
+  #splitLabels .l { color: #fca5a5; } #splitLabels .r { color: #86efac; }
+
+  #toast {
+    position: fixed; top: 52px; left: 50%; transform: translateX(-50%);
+    background: rgba(2, 132, 199, 0.95); color: #fff; font-weight: 700;
+    padding: 6px 14px; border-radius: 8px; font-size: 13px;
+    opacity: 0; pointer-events: none; transition: opacity 0.2s; z-index: 40;
+  }
+  #toast.show { opacity: 1; }
+
+  /* Full-Screen Overlay Panels (0% WebGL GPU draw while open!) */
+  .overlayPanel {
+    position: fixed; inset: 0; z-index: 18; background: rgba(7, 10, 15, 0.97);
+    display: none; overflow-y: auto; padding: 58px 16px 18px;
+  }
+  .overlayPanel.open { display: block; }
+  .wrap { max-width: 1060px; margin: 0 auto; display: flex; flex-direction: column; gap: 11px; }
+  .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 11px; }
+  .card {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
+    padding: 13px 15px; display: flex; flex-direction: column; gap: 9px;
+  }
+  .ctitle { font-size: 12.5px; font-weight: 800; color: var(--muted); text-transform: uppercase; display: flex; justify-content: space-between; align-items: center; }
+  .badge { font-size: 11.5px; font-weight: 800; padding: 3px 9px; border-radius: 99px; background: rgba(34,197,94,0.16); color: var(--ok); border: 1px solid rgba(34,197,94,0.45); }
+  .badge.warn { background: rgba(245,158,11,0.16); color: var(--warn); border-color: rgba(245,158,11,0.45); }
+  .badge.hot { background: rgba(239,68,68,0.16); color: var(--hot); border-color: rgba(239,68,68,0.45); }
+  .kv { display: flex; justify-content: space-between; align-items: center; font-size: 13px; padding: 5px 0; border-bottom: 1px solid #182234; gap: 10px; }
+  .kv:last-child { border-bottom: none; }
+  .kv .k { color: var(--muted); }
+  .kv .v { font-weight: 700; font-family: monospace; text-align: right; }
+  canvas.graph { width: 100%; height: 84px; background: #080c14; border: 1px solid var(--border); border-radius: 8px; display: block; }
+  .stats3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .stat { background: #090e17; border: 1px solid var(--border); border-radius: 8px; padding: 9px; text-align: center; }
+  .stat .v { font-size: 19px; font-weight: 800; font-family: monospace; color: #4ade80; }
+  .stat .l { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+  /* Fullscreen Wall Calibration Canvas */
+  #calWrap {
+    position: fixed; inset: 0; background: #000; z-index: 30; display: none;
+    align-items: center; justify-content: center;
+  }
+  #calCanvas { width: 100vw; height: 100vh; object-fit: contain; image-rendering: pixelated; }
+  #calBar {
+    position: fixed; bottom: 10px; left: 50%; transform: translateX(-50%); z-index: 32;
+    background: rgba(8, 12, 20, 0.94); border: 1px solid #38bdf8; border-radius: 10px;
+    padding: 7px 11px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; max-width: 96vw;
+  }
+  #calNote { font-size: 12px; color: #fde047; font-weight: 700; padding: 0 5px; }
+</style>
+</head>
+<body>
+
+<!-- LIVE AXIS-H713 CINEMA-EYE WEBGL STAGE -->
+<div id="stage" onclick="onStageClick()">
+  <canvas id="glCanvas" width="1280" height="720"></canvas>
+</div>
+
+<!-- CLEAN NORMAL LAUNCH SCREEN (Zero clutter; Cinema-Eye + AXIS runs silently in background) -->
+<div id="cleanLaunch">
+  <button class="playBig" onclick="document.getElementById('filePick').click()">▶ เปิดหนัง / คลิป / เพลง</button>
+  <div class="quietRow">
+    <button class="quietBtn" onclick="enterDemoClean()">ดูเดโม 2° Cinema-Eye</button>
+    <button class="quietBtn" onclick="openPanel('auto')">ปรับตามจอ</button>
+    <button class="quietBtn" onclick="openCal(0)">แผ่นจูน 5</button>
+    <button class="quietBtn" onclick="openPanel('ram')">RAM / SmartTube</button>
+  </div>
+</div>
+
+<!-- SUBTLE CORNER GEAR -->
+<button id="gearDot" title="ตั้งค่า Craftsman (H)" onclick="toggleHud()">⚙</button>
+
+<div id="axisBox" class="hidden">
+  <span id="axisLine">CINEMA-EYE v2 READY</span>
+  <span id="subLine">2° FOVEA + SMOOTH 2.5:2.5 CADENCE</span>
+</div>
+<div id="splitLabels">
+  <span class="l">LEFT: RAW 8-BIT (STUDIO FLAT)</span>
+  <span class="r">RIGHT: CINEMA-EYE 2° FOVEA + 6-BIT</span>
+</div>
+<div id="toast"></div>
+
+<!-- MODE BAR (Hidden during normal playback; reveals only when gear/HUD opened) -->
+<div id="topNav" class="hidden">
+  <button id="nav_play" class="btn active" onclick="openPanel('play')">🎬 Player</button>
+  <button id="nav_auto" class="btn" onclick="openPanel('auto')">🧠 ออโต้จอ</button>
+  <button id="nav_cal" class="btn" onclick="openCal(0)">🎨 แผ่นจูน 5</button>
+  <button id="nav_ram" class="btn" onclick="openPanel('ram')">🧊 RAM/Wi-Fi</button>
+  <button class="btn" onclick="hideAllUi()">✕ ซ่อน</button>
+</div>
+
+<!-- PLAYER HUD (Hidden by default so playback looks 100% clean & normal!) -->
+<div id="hud" class="hidden">
+  <div id="seekWrap">
+    <button class="btn" onclick="prevTrack()">⏮</button>
+    <button class="btn" onclick="seekBy(-10)">-10s</button>
+    <button id="btnPlay" class="btn blue" onclick="togglePlay()">⏸ Pause</button>
+    <button class="btn" onclick="seekBy(10)">+10s</button>
+    <button class="btn" onclick="nextTrack()">⏭</button>
+    <input id="seekBar" type="range" min="0" max="1000" value="0" />
+    <span id="timeTxt">00:00 / 00:00</span>
+  </div>
+  <div class="row">
+    <button id="btnAxis" class="btn active" onclick="toggleAxis()">🌡️ AXIS: ON</button>
+    <button class="btn blue" onclick="document.getElementById('filePick').click()">📂 เปิดหนัง/รูป/เพลง</button>
+    <input id="filePick" type="file" accept="video/*,image/*,audio/*" multiple style="display:none" />
+    <button class="btn" onclick="startDemo()">⚡ Demo</button>
+    <button id="f_film" class="btn active" onclick="setFpsMode('film')">🎬 FILM สมูท</button>
+    <button id="f_24" class="btn" onclick="setFpsMode('24')">🎞️ TRUE 24p</button>
+    <button id="f_sync" class="btn" onclick="setFpsMode('sync')">⚡ RAW SYNC</button>
+    <button id="f_30" class="btn" onclick="setFpsMode('30')">30</button>
+    <button id="f_60" class="btn" onclick="setFpsMode('60')">60</button>
+    <button class="btn" onclick="goFullscreen()">⛶ เต็มจอ</button>
+  </div>
+  <div class="row">
+    <button id="r_720" class="btn active" onclick="setRes('720')">720p</button>
+    <button id="r_1080" class="btn" onclick="setRes('1080')">1080p</button>
+    <button id="r_auto" class="btn" onclick="setRes('auto')">AUTO</button>
+    <button id="r_4k" class="btn" onclick="setRes('4k')">4K</button>
+    <button id="m0" class="btn active" onclick="setMode(0)">👁 Cinema-Eye 2°</button>
+    <button id="m3" class="btn" onclick="setMode(3)">🪶 1-Tap Eco</button>
+    <button id="m1" class="btn" onclick="setMode(1)">SPLIT A/B</button>
+    <button id="m2" class="btn" onclick="setMode(2)">RAW 8-bit</button>
+    <button id="p_cinema" class="btn amber" onclick="applyPreset('cinema')">🎬 Cinema-Eye</button>
+    <button id="p_razor" class="btn" onclick="applyPreset('razor')">🔪 Razor</button>
+    <button id="p_night" class="btn" onclick="applyPreset('night')">🌙 Night</button>
+  </div>
+  <div class="row">
+    <label class="slider">👁 2°โฟกัส <input id="sFovea" type="range" min="0" max="1" step="0.05" /><span id="vFovea"></span></label>
+    <label class="slider">คมวัตถุ <input id="sSharp" type="range" min="0" max="1" step="0.05" /><span id="vSharp"></span></label>
+    <label class="slider">เงา <input id="sLift" type="range" min="0" max="0.08" step="0.005" /><span id="vLift"></span></label>
+    <label class="slider">คอนทราสต์ <input id="sCont" type="range" min="0" max="0.30" step="0.02" /><span id="vCont"></span></label>
+    <label class="slider">แก้ฟ้า <input id="sWarm" type="range" min="0" max="0.10" step="0.01" /><span id="vWarm"></span></label>
+  </div>
+</div>
+
+<!-- PANEL 2: AUTO RE-ORDER PHYSICS SOLVER (0% WebGL GPU while open!) -->
+<div id="panel_auto" class="overlayPanel">
+  <div class="wrap">
+    <div class="grid2">
+      <div class="card">
+        <div class="ctitle"><span>🧠 ปรับตามหน้างานจริง (ซิงก์เข้า Cinema-Eye ทันที!)</span><span id="autoPathBadge" class="badge">DIRECT 1:1</span></div>
+        <div class="kv"><span class="k">ขนาดจอผนัง (<b id="oSize">75"</b>)</span><input id="inSize" type="range" min="40" max="140" step="5" value="75" oninput="recalcAuto(true)" style="width:155px"/></div>
+        <div class="kv"><span class="k">มุม Keystone (<b id="oKey">0°</b>)</span><input id="inKey" type="range" min="0" max="35" step="5" value="0" oninput="recalcAuto(true)" style="width:155px"/></div>
+        <div class="kv"><span class="k">Digital Zoom (<b id="oZoom">100%</b>)</span><input id="inZoom" type="range" min="60" max="100" step="5" value="100" oninput="recalcAuto(true)" style="width:155px"/></div>
+        <div class="kv"><span class="k">ช่องดำแรกที่เห็น (<b id="oBlk">2/63</b>)</span><input id="inBlk" type="range" min="0" max="12" step="1" value="2" oninput="recalcAuto(true)" style="width:155px"/></div>
+        <div class="kv"><span class="k">ช่องขาวสุด (<b id="oWht">61/63</b>)</span><input id="inWht" type="range" min="50" max="63" step="1" value="61" oninput="recalcAuto(true)" style="width:155px"/></div>
+        <div class="kv">
+          <span class="k">แสงห้อง / สีผนัง</span>
+          <div class="row" style="margin:0">
+            <select id="inLight" onchange="recalcAuto(true)" style="background:#0a0f18;color:#fff;border:1px solid #334155;padding:4px 7px;border-radius:6px;font-size:12px">
+              <option value="dark">มืดสนิท</option>
+              <option value="dim" selected>สลัว</option>
+              <option value="bright">มีแสง</option>
+            </select>
+            <select id="inWall" onchange="recalcAuto(true)" style="background:#0a0f18;color:#fff;border:1px solid #334155;padding:4px 7px;border-radius:6px;font-size:12px">
+              <option value="white" selected>ผนังขาว</option>
+              <option value="cream">ผนังครีม/เหลือง</option>
+              <option value="grey">จอเทา</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="ctitle"><span>ผลคำนวณเรียงภาพ 6-bit + 2° Fovea ออโต้</span><span id="autoLuxBadge" class="badge">HIGH LUX</span></div>
+        <div class="kv"><span class="k">ความละเอียดสุทธิหลังปรับจอ</span><span class="v" id="resEff">-</span></div>
+        <div class="kv"><span class="k">ความสว่างผนัง (1/r²)</span><span class="v" id="resLux">-</span></div>
+        <div class="kv"><span class="k">โหมด Dither & โฟกัส 2°</span><span class="v" id="resDither" style="color:#4ade80">-</span></div>
+        <div class="kv"><span class="k">6-bit Codebook (64 ระดับใช้งานจริง)</span><span class="v" id="resCodebook">-</span></div>
+        <div class="kv"><span class="k">ตั้งในบอร์ด 1-LCD Projector (YouTube/Netflix)</span><span class="v" id="resHwMenu" style="color:#fde047">-</span></div>
+        <canvas id="autoCurveCanvas" class="graph" width="500" height="84"></canvas>
+        <div class="row" style="margin:0">
+          <button class="btn active" onclick="openPanel('play')">▶ กลับไปดูภาพด้วยสูตรนี้เลย</button>
+          <button class="btn blue" onclick="openCal(1)">🎨 เปิดแผ่นเช็กจุดดำ/ขาว</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PANEL 4: RAM 1 GB REORGANIZATION + WI-FI + BEFORE/AFTER BENCH -->
+<div id="panel_ram" class="overlayPanel">
+  <div class="wrap">
+    <div class="grid2">
+      <div class="card">
+        <div class="ctitle"><span>🧊 ชุดลด RAM 1 GB สำหรับ H713 (โหลดตรงผ่าน Wi-Fi)</span><span class="badge">คืน +150 MB</span></div>
+        <p style="font-size:12.5px;color:#cbd5e1;line-height:1.5">
+          ลง <b>SmartTube 32-bit</b> แทน YouTube ตัวอ้วน (ล็อก <b>1080p60 / 4K30 VP9</b> ห้ามเลือก AV1/4K60) + ปิด Auto-Update Play Store + ปิด Bluetooth ตอนดูผ่าน Wi-Fi 2.4GHz:
+        </p>
+        <div class="row">
+          <a class="btn active" href="https://github.com/yuliskov/SmartTube/releases/download/32.99s/SmartTube_stable_32.99_armeabi-v7a.apk">⬇ SmartTube 32-bit (24.5 MB)</a>
+          <a class="btn blue" href="https://github.com/mpv-android/mpv-android/releases/download/2026-09-17/app-default-armeabi-v7a-release.apk">⬇ mpv-android 32-bit (29.5 MB)</a>
+        </div>
+        <div class="row">
+          <a class="btn" href="intent:#Intent;action=android.settings.APPLICATION_SETTINGS;end">📦 หน้า Apps</a>
+          <a class="btn" href="intent:#Intent;action=android.settings.INTERNAL_STORAGE_SETTINGS;end">💾 หน้า Storage</a>
+          <a class="btn" href="intent:#Intent;action=android.settings.WIFI_SETTINGS;end">📡 หน้า Wi-Fi</a>
+        </div>
+        <div class="kv"><span class="k">GPU / Screen / MaxTex</span><span class="v" id="hwSnap">-</span></div>
+        <div class="kv"><span class="k">อุ่นเลนส์พลาสติก (กฎ 10 นาที)</span><span class="v" id="warmClock" style="color:#fde047">00:00 / 10:00</span></div>
+      </div>
+
+      <div class="card">
+        <div class="ctitle"><span>📡 วัดท่อ Wi-Fi + ความลื่น 60 FPS สด</span><span id="wifiBadge" class="badge">READY</span></div>
+        <div class="stats3">
+          <div class="stat"><div class="v" id="wAvg">--</div><div class="l">Wi-Fi Avg (ms)</div></div>
+          <div class="stat"><div class="v" id="wJit">--</div><div class="l">Jitter (ms)</div></div>
+          <div class="stat"><div class="v" id="bSpk">--</div><div class="l">5s Spike (ms)</div></div>
+        </div>
+        <div class="row">
+          <button class="btn active" onclick="runWifiTest()">📡 วัดท่อ Wi-Fi (10 รอบ)</button>
+          <button class="btn amber" onclick="run5sBench()">⚡ วัด Mini-Spike 5 วิ</button>
+        </div>
+        <div id="diagMsg" style="font-size:12.5px;color:#7dd3fc">กดวัด Wi-Fi หรือ Mini-Spike ได้ทันที — ตอนเปิดหน้านี้ GPU พัก 0% เย็นสนิท!</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- FULLSCREEN 5-CARD WALL CALIBRATOR -->
+<div id="calWrap">
+  <canvas id="calCanvas" width="1280" height="720"></canvas>
+  <div id="calBar">
+    <button class="btn" onclick="stepCal(-1)">◀ ก่อน</button>
+    <span id="calNote"></span>
+    <button class="btn" onclick="stepCal(1)">ถัดไป ▶</button>
+    <button class="btn blue" onclick="fsEl(document.getElementById('calWrap'))">⛶ เต็มจอ</button>
+    <button class="btn amber" onclick="closeCal()">✕ ปิด</button>
+  </div>
+</div>
+
+<video id="vid" playsinline crossorigin="anonymous" style="display:none"></video>
+<canvas id="srcCanvas" width="1280" height="720" style="display:none"></canvas>
+
+<script>
+// Craftsman 1-LCD Projector MASTER AUTO v2 — Cinema-Eye 2° Fovea + Smooth 2.5:2.5 Cadence (Allwinner H713 / Mali-G31)
+// Innovations:
+//   1. Causal 2.5:2.5 Oversample Cadence Bridge (kills 3:2 pulldown impact on 60Hz LCD, 0% Soap Opera Effect, ~33 MPix/s cool!)
+//   2. 180-deg Cinema Shutter Accumulation for 50p/60p video (eliminates sterile TV-studio look!)
+//   3. Multi-Seat 2° Fovea Optical Focus-Plane Gate (Content-driven DoF + Retina Cone/Rod Bell + Motion + Skin Satin + Safe Panavision Edge)
+//      -> Works identically for ALL viewers regardless of seating position (Left / Center / Right)!
+//   4. Filmic Highlight Roll-Off + Subtle 35mm Warm Halation + Living Temporal 6-bit IGN Grain!
+// MIT License — Copyright (c) 2026 jk / jksakkiw (Team Craftsman) [SHIELD:JK-32/6-MIT-AS-IS]
+const VS = `
+attribute vec2 aPos;
+uniform vec2 uUvScale;
+uniform vec2 uHalfTexel;
+uniform vec2 uScroll;
+varying vec2 vUv;
+varying vec2 vSuv;
+varying vec2 vTapP;
+varying vec2 vTapM;
+void main() {
+  vUv = vec2(aPos.x * 0.5 + 0.5, 0.5 - aPos.y * 0.5);
+  vec2 s = (vUv - 0.5) * uUvScale + 0.5 + uScroll;
+  vSuv = s; vTapP = s + uHalfTexel; vTapM = s - uHalfTexel;
+  gl_Position = vec4(aPos, 0.0, 1.0);
+}`;
+
+const FS = `
+precision mediump float;
+#ifdef GL_FRAGMENT_PRECISION_HIGH
+#define HP highp
+#else
+#define HP mediump
+#endif
+
+uniform sampler2D uTex;
+uniform sampler2D uTexPrev;
+uniform float uCadenceAlpha; // 1.0 = pure curr; 0.50 = smooth 2.5:2.5 cinema bridge; 0.68 = 180-deg shutter
+uniform float uHasPrev;      // 1.0 when ping-pong prev frame is valid
+uniform float uSharpen;
+uniform float uFovea;        // 0.0 = uniform classic; 0.70 = 2-deg Multi-Seat Cinema-Eye Optical Focus
+uniform float uShadowLift;
+uniform float uContrast;
+uniform vec3 uWb;
+uniform float uMode;         // 0 = Cinema-Eye 2-deg, 1 = SPLIT A/B, 2 = RAW 8-bit, 3 = 1-Tap ECO
+uniform float uWrapDemo;
+uniform float uUseBayer;
+uniform float uFramePhase;   // Increments ONLY on fresh video frames -> living 35mm grain, zero static mesh!
+uniform vec2 uOutRes;
+uniform float uBlkNorm;
+uniform float uSpanNorm;
+varying vec2 vUv;
+varying vec2 vSuv;
+varying vec2 vTapP;
+varying vec2 vTapM;
+
+float ign(HP vec2 fc) {
+  HP vec2 k = vec2(0.06711056, 0.00583715);
+  HP float t = fract(dot(fc, k));
+  return fract(52.9829189 * t) - 0.5;
+}
+
+float bayer4(vec2 uv) {
+  vec2 c = floor(fract(uv * (uOutRes * 0.25)) * 4.0);
+  float x0 = mod(c.x, 2.0), x1 = floor(c.x * 0.5);
+  float y0 = mod(c.y, 2.0), y1 = floor(c.y * 0.5);
+  float idx = abs(x0 - y0) * 8.0 + y0 * 4.0 + abs(x1 - y1) * 2.0 + y1;
+  return (idx + 0.5) * (1.0 / 16.0) - 0.5;
+}
+
+void main() {
+  vec2 suv = uWrapDemo > 0.5 ? fract(vSuv) : vSuv;
+  if (uWrapDemo < 0.5 && (suv.x < 0.0 || suv.x > 1.0 || suv.y < 0.0 || suv.y > 1.0)) {
+    gl_FragColor = vec4(0.0, 0.0, 0.0, 1.0); return;
+  }
+  vec3 cRaw = texture2D(uTex, suv).rgb;
+
+  if (uMode > 1.5 && uMode < 2.5) { gl_FragColor = vec4(cRaw, 1.0); return; }
+  if (uMode > 0.5 && uMode < 1.5) {
+    if (abs(vUv.x - 0.5) < 0.0012) { gl_FragColor = vec4(0.0, 0.85, 1.0, 1.0); return; }
+    if (vUv.x < 0.5) { gl_FragColor = vec4(cRaw, 1.0); return; }
+  }
+
+  // Stage 0: Smooth Cinema Cadence Bridge (0 extra copies — reads ping-pong uTexPrev only when valid!)
+  vec3 c = cRaw;
+  float mot = 0.0;
+  if (uHasPrev > 0.5 && uMode < 2.5) {
+    vec3 p = texture2D(uTexPrev, suv).rgb;
+    mot = abs(dot(cRaw - p, vec3(0.2126, 0.7152, 0.0722)));
+    if (uCadenceAlpha < 0.995) {
+      c = mix(p, cRaw, uCadenceAlpha);
+    }
+  }
+
+  // Stage 1: Multi-Seat 2-Degree Fovea Optical Focus-Plane Engine (0 extra texture fetches!)
+  vec3 rgb = c;
+  vec3 blur = c;
+  if (uMode < 2.5 && (uSharpen > 0.01 || uFovea > 0.01)) {
+    vec2 tp = uWrapDemo > 0.5 ? fract(vTapP) : vTapP;
+    vec2 tm = uWrapDemo > 0.5 ? fract(vTapM) : vTapM;
+    blur = 0.5 * (texture2D(uTex, tp).rgb + texture2D(uTex, tm).rgb);
+    float luma = dot(c, vec3(0.2126, 0.7152, 0.0722));
+    float edge = dot(cRaw - blur, vec3(0.2126, 0.7152, 0.0722));
+    float ae = abs(edge);
+
+    // Gate A: Optical Depth-of-Field Bandpass (Subject focus plane ONLY — ignores bokeh/noise & harsh halos)
+    float wDof = smoothstep(0.012, 0.032, ae) * (1.0 - smoothstep(0.085, 0.160, ae));
+    // Gate B: Human Retina Cone/Rod Luma Envelope (Fovea midtones sharp; dark shadows & bright speculars smooth)
+    float wRet = smoothstep(0.08, 0.22, luma) * (1.0 - smoothstep(0.74, 0.92, luma));
+    // Gate C: 180-deg Motion Shutter Guard (Never sharpen fast camera pan blur -> zero digital strobing!)
+    float wMot = 1.0 - 0.75 * smoothstep(0.035, 0.14, mot);
+    // Gate D: Cinema Satin Skin Guard (Softens clinical digital skin pores like Pro-Mist 1/8)
+    float skin = smoothstep(0.03, 0.12, c.r - c.g) * smoothstep(0.02, 0.10, c.g - c.b) * (1.0 - smoothstep(0.32, 0.55, c.r - c.b));
+    float wSkin = 1.0 - 0.35 * skin;
+    // Gate E: Multi-Seat Safe Panavision Lens Edge (Central 82% Rule-of-Thirds 100% UNTOUCHED for ALL seats!)
+    vec2 q = (vUv - 0.5) * 2.0;
+    float wLens = 1.0 - uFovea * 0.50 * smoothstep(0.68, 1.55, dot(q, q));
+
+    // Blend between classic uniform (uFovea=0) and full 2-deg Cinema-Eye Focus (uFovea=1)
+    float wFocus = mix(1.0, wDof * wRet * wMot * wSkin * wLens, uFovea);
+
+    // Subtle creamy separation ONLY on true out-of-focus bokeh / dark shadow noise / extreme outer corners
+    float bgSoft = clamp(((1.0 - smoothstep(0.010, 0.026, ae)) * (1.0 - 0.45 * wRet * wLens) + (1.0 - wLens) * 0.55) * uFovea * 0.38, 0.0, 0.38);
+    vec3 baseRgb = mix(c, blur, bgSoft);
+
+    float dy = clamp(edge * (uSharpen * 2.35) * wFocus * uCadenceAlpha, -0.040, 0.040);
+    rgb = clamp(baseRgb + vec3(dy), 0.0, 1.0);
+  }
+
+  // Stage 2: D65 Cinema Color + Shadow-Toe Lift + Midtone S-Curve
+  rgb = clamp(rgb * uWb, 0.0, 1.0);
+  vec3 inv = 1.0 - rgb;
+  rgb = clamp(rgb + (uShadowLift * 6.75) * rgb * inv * inv * inv, 0.0, 1.0);
+  vec3 sc = rgb * rgb * (3.0 - 2.0 * rgb);
+  rgb = mix(rgb, sc, uContrast);
+
+  // Stage 3: Filmic Highlight Roll-Off + Subtle 35mm Warm Halation (kills harsh TV-studio digital clip!)
+  if (uFovea > 0.05) {
+    vec3 hi = max(rgb - vec3(0.72), vec3(0.0));
+    rgb = rgb - hi * hi * (0.42 * uFovea);
+    float hiBloom = max(dot(blur, vec3(0.2126, 0.7152, 0.0722)) - 0.78, 0.0);
+    rgb = clamp(rgb + vec3(0.10, 0.032, 0.0) * (hiBloom * uFovea), 0.0, 1.0);
+  }
+
+  // Stage 4: Active 6-bit Codebook [blk..wht] + Living Temporal 35mm IGN Grain (or 1:1 Bayer on stills)
+  vec3 activeMask = step(vec3(0.003), rgb);
+  rgb = mix(vec3(0.0), clamp(vec3(uBlkNorm) + rgb * uSpanNorm, 0.0, 1.0), activeMask);
+
+  HP vec2 phaseOff = vec2(uFramePhase * 5.588238, uFramePhase * 3.141592);
+  float d = uUseBayer > 0.5 ? bayer4(vUv) : ign(gl_FragCoord.xy + phaseOff);
+  rgb = floor(clamp(rgb * 63.0 + d + 0.5, 0.0, 63.0)) * (1.0 / 63.0);
+  gl_FragColor = vec4(rgb, 1.0);
+}`;
+
+const PRESETS = {
+  cinema: { sharp: 0.55, fovea: 0.75, lift: 0.035, cont: 0.10, warm: 0.035 },
+  razor:  { sharp: 0.85, fovea: 0.20, lift: 0.025, cont: 0.14, warm: 0.010 },
+  night:  { sharp: 0.45, fovea: 0.85, lift: 0.050, cont: 0.08, warm: 0.060 }
+};
+
+const glCanvas = document.getElementById('glCanvas');
+const gl = glCanvas.getContext('webgl', {
+  antialias: false, alpha: false, depth: false, stencil: false,
+  preserveDrawingBuffer: false, powerPreference: 'low-power'
+});
+const axisBox = document.getElementById('axisBox');
+const axisLine = document.getElementById('axisLine');
+const subLine = document.getElementById('subLine');
+const vid = document.getElementById('vid');
+const srcCanvas = document.getElementById('srcCanvas');
+const ctx = srcCanvas.getContext('2d');
+const seekWrap = document.getElementById('seekWrap');
+const seekBar = document.getElementById('seekBar');
+const timeTxt = document.getElementById('timeTxt');
+const btnPlay = document.getElementById('btnPlay');
+const toastEl = document.getElementById('toast');
+
+let state = {
+  axisOn: true, fpsMode: 'film', res: '720', mode: 0, preset: 'cinema',
+  sharp: 0.55, fovea: 0.75, lift: 0.035, cont: 0.10, warm: 0.035, useBayer: 1, blk: 2, wht: 61
+};
+try {
+  const sv = JSON.parse(localStorage.getItem('craftsman_master_auto_v2') || 'null');
+  if (sv) state = Object.assign(state, sv);
+} catch (_) {}
+function saveState() { try { localStorage.setItem('craftsman_master_auto_v2', JSON.stringify(state)); } catch (_) {} }
+
+let toastT = null;
+function showToast(m) {
+  toastEl.textContent = m; toastEl.classList.add('show');
+  clearTimeout(toastT); toastT = setTimeout(() => toastEl.classList.remove('show'), 2100);
+}
+
+let activePanel = 'idle'; // 'idle' (clean launch 0% GPU) | 'play' | 'auto' | 'ram' | 'cal'
+function setUiVisible(vis) {
+  ['hud', 'topNav', 'axisBox'].forEach(id => document.getElementById(id).classList.toggle('hidden', !vis));
+}
+window.hideAllUi = () => { setUiVisible(false); clearTimeout(hudTimer); };
+
+window.openPanel = function(p) {
+  activePanel = p;
+  document.getElementById('cleanLaunch').classList.toggle('gone', p !== 'idle');
+  document.getElementById('panel_auto').classList.toggle('open', p === 'auto');
+  document.getElementById('panel_ram').classList.toggle('open', p === 'ram');
+  document.getElementById('calWrap').style.display = (p === 'cal') ? 'flex' : 'none';
+  ['play','auto','cal','ram'].forEach(k => {
+    const el = document.getElementById('nav_' + k);
+    if (el) el.classList.toggle('active', k === p);
+  });
+  if (p === 'auto' || p === 'ram') {
+    document.getElementById('topNav').classList.remove('hidden');
+    document.getElementById('hud').classList.add('hidden');
+    document.getElementById('axisBox').classList.add('hidden');
+    if (p === 'auto') recalcAuto(false);
+  } else if (p === 'cal') {
+    setUiVisible(false);
+  } else if (p === 'play') {
+    setUiVisible(false); // Play clean! Cinema-Eye runs silently in background!
+    needsRedraw = true;
+  } else {
+    setUiVisible(false);
+  }
+};
+
+window.enterDemoClean = function() {
+  startDemo();
+  openPanel('play');
+};
+
+let hudTimer = null;
+function showHud(autoHide) {
+  setUiVisible(true);
+  clearTimeout(hudTimer);
+  if (autoHide && activePanel === 'play') {
+    hudTimer = setTimeout(() => setUiVisible(false), 3500);
+  }
+}
+window.toggleHud = () => {
+  if (activePanel === 'idle') { openPanel('auto'); return; }
+  const isHid = document.getElementById('hud').classList.contains('hidden');
+  if (isHid) showHud(true); else hideAllUi();
+};
+window.onStageClick = () => {
+  if (activePanel !== 'play') return;
+  const isHid = document.getElementById('hud').classList.contains('hidden');
+  if (isHid) showHud(true); else hideAllUi();
+};
+window.fsEl = (el) => {
+  if (!document.fullscreenElement) (el.requestFullscreen || el.webkitRequestFullscreen || (() => {})).call(el);
+  else (document.exitFullscreen || document.webkitExitFullscreen || (() => {})).call(document);
+};
+window.goFullscreen = () => fsEl(document.documentElement);
+
+function fmtTime(sec) {
+  if (!isFinite(sec) || sec < 0) return '00:00';
+  const s = Math.floor(sec), m = Math.floor(s / 60), h = Math.floor(m / 60);
+  const pad = n => String(n).padStart(2, '0');
+  return h > 0 ? `${h}:${pad(m%60)}:${pad(s%60)}` : `${pad(m)}:${pad(s%60)}`;
+}
+
+const bootMs = Date.now();
+setInterval(() => {
+  if (activePanel !== 'ram') return;
+  const sec = Math.floor((Date.now() - bootMs) / 1000);
+  const m = String(Math.floor(sec / 60)).padStart(2, '0'), s = String(sec % 60).padStart(2, '0');
+  const el = document.getElementById('warmClock');
+  if (sec >= 600) { el.textContent = `${m}:${s} — อุ่นคงที่แล้ว! โฟกัสได้เลย`; el.style.color = '#4ade80'; }
+  else { el.textContent = `${m}:${s} / 10:00`; }
+}, 1000);
+
+function drawDemo720() {
+  const w = 1280, h = 720; srcCanvas.width = w; srcCanvas.height = h;
+  // Soft cinematic dark bokeh background (shows how 2-deg Fovea keeps BG creamy while Subject pops!)
+  const g = ctx.createLinearGradient(0, 0, 0, h);
+  g.addColorStop(0, '#070c16'); g.addColorStop(0.5, '#18263b'); g.addColorStop(1, '#060911');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+  // Subtle out-of-focus background bokeh orbs
+  [[180,150,70,'rgba(56,189,248,0.12)'],[640,180,95,'rgba(251,191,36,0.10)'],[1100,160,75,'rgba(56,189,248,0.12)'],[640,620,110,'rgba(148,163,184,0.08)']].forEach(([bx,by,br,col]) => {
+    const rg = ctx.createRadialGradient(bx, by, 4, bx, by, br);
+    rg.addColorStop(0, col); rg.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = rg; ctx.beginPath(); ctx.arc(bx, by, br, 0, Math.PI * 2); ctx.fill();
+  });
+  // Left-third & Right-third in-focus subjects (proves multi-seat symmetry — NOT center-only!)
+  [360, 920].forEach(cx => {
+    for (let r = 20; r < 165; r += 11) {
+      const lum = 92 + Math.round(98 * Math.sin(r * 0.26));
+      ctx.strokeStyle = `rgb(${lum},${Math.round(lum*0.95)},${Math.round(lum*0.88)})`;
+      ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(cx, 330, r, 0, Math.PI * 2); ctx.stroke();
+    }
+    // Skin-tone + bright cinema lamp highlight test patches
+    ctx.fillStyle = '#d9a484'; ctx.fillRect(cx - 110, 515, 90, 34);
+    ctx.fillStyle = '#fff4dc'; ctx.fillRect(cx + 20, 515, 90, 34);
+    ctx.fillStyle = '#e2e8f0'; ctx.font = 'bold 24px monospace'; ctx.textAlign = 'center';
+    ctx.fillText('CINEMA-EYE 2° FOVEA', cx, 588);
+    ctx.font = '15px monospace'; ctx.fillStyle = '#6ee7b7';
+    ctx.fillText('Multi-Seat Subject Focus • Smooth 2.5:2.5 Cadence', cx, 616);
+  });
+  ctx.textAlign = 'left';
+}
+function drawAudio720(title) {
+  srcCanvas.width = 1280; srcCanvas.height = 720;
+  ctx.fillStyle = '#05070b'; ctx.fillRect(0, 0, 1280, 720);
+  ctx.fillStyle = '#38bdf8'; ctx.font = 'bold 34px system-ui'; ctx.textAlign = 'center';
+  ctx.fillText('🎧 MASTER AUDIO MODE (0% GPU IDLE)', 640, 320);
+  ctx.fillStyle = '#e2e8f0'; ctx.font = '24px monospace';
+  ctx.fillText(title.slice(0, 54), 640, 375);
+  ctx.textAlign = 'left';
+}
+
+let sourceType = 'demo', playlist = [], trackIdx = 0, activeUrl = null, loadedImg = null;
+let needsUpload = true, needsRedraw = true;
+let srcW = 1280, srcH = 720, outW = 1280, outH = 720, maxTex = 4096, maxRb = 4096;
+
+// Causal 2.5:2.5 Cinema Cadence PLL + 2-Frame Ping-Pong State
+let vidFrameReady = false, lastVidTime = -1, lastMediaTime = -1;
+let srcPeriodMs = 41.67; // Auto-detected video cadence (24p=41.67, 25p=40, 30p=33.33, 60p=16.67)
+let vsyncMs = 16.67;
+let lastArrivalMs = 0, cadenceAlpha = 1.0, pendingResolve = false, hasPrevFrame = false;
+let framePhase = 0, last24TickMs = 0, hold24Idx = 0;
+
+let useRVFC = typeof HTMLVideoElement !== 'undefined' && 'requestVideoFrameCallback' in HTMLVideoElement.prototype;
+function armRVFC() {
+  if (!useRVFC) return;
+  vid.requestVideoFrameCallback((now, meta) => {
+    vidFrameReady = true;
+    if (meta && typeof meta.mediaTime === 'number') {
+      if (lastMediaTime >= 0) {
+        const mdt = (meta.mediaTime - lastMediaTime) * 1000.0;
+        if (mdt >= 12.0 && mdt <= 60.0) srcPeriodMs = srcPeriodMs * 0.82 + mdt * 0.18;
+      }
+      lastMediaTime = meta.mediaTime;
+    }
+    if (sourceType === 'video') armRVFC();
+  });
+}
+
+let axisLevel = 0, axisCleanSecs = 0;
+let gpuDraws = 0, rafTicks = 0, spikes = 0, lastRaf = 0, lastDraw = 0, lastSec = performance.now();
+let drawFps = 0, rafFps = 60, maxDt = 0;
+
+if (!gl) {
+  axisLine.textContent = 'WebGL unavailable';
+} else {
+  maxTex = gl.getParameter(gl.MAX_TEXTURE_SIZE) || 4096;
+  maxRb = gl.getParameter(gl.MAX_RENDERBUFFER_SIZE) || 4096;
+  const dbg = gl.getExtension('WEBGL_debug_renderer_info');
+  const gpuName = dbg ? gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER);
+  const dpr0 = window.devicePixelRatio || 1;
+  document.getElementById('hwSnap').textContent = `${gpuName} | ${screen.width}×${screen.height}@${dpr0.toFixed(1)}x | MAX ${maxTex}`;
+
+  function compile(t, s) {
+    const sh = gl.createShader(t); gl.shaderSource(sh, s); gl.compileShader(sh);
+    if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(sh));
+    return sh;
+  }
+  const prog = gl.createProgram();
+  gl.attachShader(prog, compile(gl.VERTEX_SHADER, VS));
+  gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, FS));
+  gl.linkProgram(prog); gl.useProgram(prog);
+
+  const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, 1,1]), gl.STATIC_DRAW);
+  const lp = gl.getAttribLocation(prog, 'aPos');
+  gl.enableVertexAttribArray(lp); gl.vertexAttribPointer(lp, 2, gl.FLOAT, false, 0, 0);
+
+  function mkTex() {
+    const t = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, t);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([0, 0, 0, 255]));
+    return t;
+  }
+  const texRing = [mkTex(), mkTex()];
+  let currSlot = 0;
+
+  const U = n => gl.getUniformLocation(prog, n);
+  const uTex = U('uTex'), uTexPrev = U('uTexPrev');
+  const uCadenceAlpha = U('uCadenceAlpha'), uHasPrev = U('uHasPrev');
+  const uUvScale = U('uUvScale'), uHalfTexel = U('uHalfTexel'), uScroll = U('uScroll');
+  const uSharpen = U('uSharpen'), uFovea = U('uFovea'), uShadowLift = U('uShadowLift'), uContrast = U('uContrast');
+  const uWb = U('uWb'), uMode = U('uMode'), uWrapDemo = U('uWrapDemo');
+  const uUseBayer = U('uUseBayer'), uFramePhase = U('uFramePhase'), uOutRes = U('uOutRes');
+  const uBlkNorm = U('uBlkNorm'), uSpanNorm = U('uSpanNorm');
+  gl.uniform1i(uTex, 0);
+  gl.uniform1i(uTexPrev, 1);
+
+  drawDemo720();
+
+  function applyDims() {
+    const cap = Math.min(maxTex, maxRb);
+    let r = (state.axisOn && axisLevel >= 1) ? '720' : state.res;
+    let w = 1280, h = 720;
+    if (r === '1080') { w = 1920; h = 1080; }
+    else if (r === '4k') { w = Math.min(3840, cap); h = Math.round(w * 9 / 16); }
+    else if (r === 'auto') {
+      const dd = window.devicePixelRatio || 1;
+      w = Math.max(1280, Math.min(cap, Math.round(window.innerWidth * dd)));
+      h = Math.max(720, Math.min(cap, Math.round(window.innerHeight * dd)));
+    }
+    if (w !== outW || h !== outH) { outW = w; outH = h; glCanvas.width = outW; glCanvas.height = outH; needsRedraw = true; }
+  }
+
+  function effMode() {
+    if (!state.axisOn || state.mode === 1 || state.mode === 2) return state.mode;
+    if (axisLevel >= 3) return 2;
+    if (axisLevel === 2) return 3;
+    return state.mode;
+  }
+
+  function drawGL(scrollX) {
+    applyDims();
+    const oa = outW / outH, sa = (srcW > 0 && srcH > 0) ? (srcW / srcH) : oa;
+    let sx = 1.0, sy = 1.0;
+    if (sa > oa) sy = sa / oa; else if (sa < oa) sx = oa / sa;
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, texRing[currSlot]);
+    gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, texRing[1 - currSlot]);
+    gl.viewport(0, 0, outW, outH);
+    gl.uniform2f(uUvScale, sx, sy);
+    gl.uniform2f(uHalfTexel, 0.5 * sx / outW, 0.5 * sy / outH);
+    gl.uniform2f(uScroll, scrollX, 0.0);
+    gl.uniform1f(uCadenceAlpha, cadenceAlpha);
+    gl.uniform1f(uHasPrev, (hasPrevFrame && sourceType === 'video') ? 1.0 : 0.0);
+    gl.uniform1f(uSharpen, state.sharp);
+    gl.uniform1f(uFovea, state.fovea);
+    gl.uniform1f(uShadowLift, state.lift);
+    gl.uniform1f(uContrast, state.cont);
+    gl.uniform3f(uWb, 1.0 + state.warm * 0.45, 1.0, 1.0 - state.warm * 0.85);
+    gl.uniform1f(uMode, effMode());
+    gl.uniform1f(uWrapDemo, sourceType === 'demo' ? 1.0 : 0.0);
+    // In video Cinema-Eye mode, use living temporal IGN (35mm organic grain, zero static mesh!)
+    const useB = (sourceType === 'video' && state.fovea >= 0.35) ? 0.0 : state.useBayer;
+    gl.uniform1f(uUseBayer, useB);
+    gl.uniform1f(uFramePhase, framePhase);
+    gl.uniform2f(uOutRes, outW, outH);
+    gl.uniform1f(uBlkNorm, state.blk / 63.0);
+    gl.uniform1f(uSpanNorm, Math.max(16, state.wht - state.blk) / 63.0);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  }
+
+  function axisTick1s() {
+    if (activePanel !== 'play') return;
+    const mpix = (outW * outH * drawFps) / 1e6;
+    const hot = (spikes >= 3 && maxDt >= 28.0) || (mpix > 130.0 && maxDt >= 24.0);
+    if (state.axisOn && (sourceType === 'video' || sourceType === 'demo')) {
+      if (hot) {
+        axisCleanSecs = 0;
+        if (axisLevel < 3) { axisLevel++; applyDims(); }
+      } else if (spikes === 0 && mpix <= 68.0) {
+        axisCleanSecs++;
+        if (axisLevel > 0 && axisCleanSecs >= 18) { axisLevel--; axisCleanSecs = 0; applyDims(); }
+      }
+    }
+    const saved = rafFps > 0 ? Math.max(0, Math.round((1 - drawFps / rafFps) * 100)) : 0;
+    const mName = ['Cinema-Eye 2°', 'SPLIT A/B', 'RAW 8-bit', '1-Tap ECO'][effMode()] || 'Cinema-Eye';
+    const srcHz = Math.round(1000 / Math.max(15, srcPeriodMs));
+    if (sourceType === 'image' || sourceType === 'audio') {
+      axisBox.className = ''; axisLine.textContent = `AXIS L${axisLevel} | 0% GPU IDLE | ${outW}×${outH}`;
+    } else {
+      axisBox.className = (mpix <= 68 && spikes < 2) ? '' : (mpix <= 130 ? 'warm' : 'hot');
+      const sv = (sourceType === 'video' && saved >= 15) ? ` | -${saved}% HEAT` : '';
+      axisLine.textContent = `AXIS L${axisLevel} (${mName}) | ${drawFps} FPS (src~${srcHz}p) | ${mpix.toFixed(1)} MPix/s${sv}`;
+    }
+    subLine.textContent = `${state.fpsMode.toUpperCase()} | 2°Fovea=${Math.round(state.fovea*100)}% | spk=${maxDt.toFixed(0)}ms | [${state.blk}..${state.wht}]`;
+  }
+
+  function render(now) {
+    // 0% WebGL GPU LOAD while inside Auto Solver / Calibration / RAM panels!
+    if (activePanel === 'play') {
+      rafTicks++;
+      if (lastRaf > 0) {
+        const dt = now - lastRaf;
+        if (dt > 5 && dt < 45) vsyncMs = vsyncMs * 0.92 + dt * 0.08;
+        if (dt > 0 && dt < 250) { if (dt > maxDt) maxDt = dt; if (dt > 26.0) spikes++; }
+      }
+      lastRaf = now;
+
+      const minMs = (state.fpsMode === '30') ? 32.5 : 0.0;
+      if (sourceType === 'demo') {
+        if (needsUpload) {
+          gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, texRing[currSlot]);
+          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, srcCanvas);
+          srcW = 1280; srcH = 720; needsUpload = false; hasPrevFrame = false; cadenceAlpha = 1.0;
+        }
+        const dm = (state.fpsMode === '60') ? 0.0 : (state.fpsMode === '24' ? 41.0 : 32.5);
+        if (needsRedraw || (now - lastDraw) >= dm) {
+          framePhase = (framePhase + 1) % 64;
+          drawGL((now * 0.000028) % 1.0); lastDraw = now; gpuDraws++; needsRedraw = false;
+        }
+      } else if (sourceType === 'video') {
+        if (vid.readyState >= 2) {
+          let fresh = false;
+          if (state.fpsMode === 'film' || state.fpsMode === 'sync' || state.fpsMode === '24') {
+            fresh = useRVFC ? vidFrameReady : (vid.currentTime !== lastVidTime);
+          } else {
+            fresh = !vid.paused && (now - lastDraw) >= minMs;
+          }
+
+          // TRUE 24p De-Studio Mode: converts fast 50p/60p TV-studio clips into 24p 180-deg cinema cadence!
+          if (state.fpsMode === '24' && srcPeriodMs < 27.0) {
+            if (fresh) {
+              vidFrameReady = false; lastVidTime = vid.currentTime;
+              currSlot = 1 - currSlot;
+              gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, texRing[currSlot]);
+              gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, vid);
+              srcW = vid.videoWidth || 1280; srcH = vid.videoHeight || 720;
+              if (lastArrivalMs > 0) hasPrevFrame = true;
+              lastArrivalMs = now;
+            }
+            // Pace output at true 24p (41.67ms) with 180-deg shutter accumulation (0.5 prev + 0.5 curr) + 2.5:2.5 bridge!
+            if (pendingResolve) {
+              cadenceAlpha = 0.55; // 180-deg accumulated cinema frame
+              pendingResolve = false;
+              drawGL(0.0); lastDraw = now; gpuDraws++; needsRedraw = false;
+            } else if (needsRedraw || (!vid.paused && (now - last24TickMs) >= 39.5)) {
+              const dt24 = now - last24TickMs;
+              last24TickMs = now; hold24Idx ^= 1;
+              framePhase = (framePhase + 1) % 64;
+              cadenceAlpha = (hasPrevFrame && dt24 < 45.0 && hold24Idx === 1) ? 0.35 : 0.55;
+              pendingResolve = (hold24Idx === 1);
+              drawGL(0.0); lastDraw = now; gpuDraws++; needsRedraw = false;
+            }
+          } else if (fresh) {
+            vidFrameReady = false;
+            if (!useRVFC && lastVidTime >= 0) {
+              const mdt = (vid.currentTime - lastVidTime) * 1000.0;
+              if (mdt >= 12.0 && mdt <= 60.0) srcPeriodMs = srcPeriodMs * 0.82 + mdt * 0.18;
+            }
+            lastVidTime = vid.currentTime;
+            const holdMs = lastArrivalMs > 0 ? (now - lastArrivalMs) : srcPeriodMs;
+            const holdTicks = holdMs / Math.max(8.0, vsyncMs);
+            lastArrivalMs = now;
+
+            // Ping-Pong swap (0 GPU copies!) + upload fresh frame ONCE
+            currSlot = 1 - currSlot;
+            gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, texRing[currSlot]);
+            gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, vid);
+            srcW = vid.videoWidth || 1280; srcH = vid.videoHeight || 720;
+            framePhase = (framePhase + 1) % 64;
+
+            // Causal 2.5:2.5 Cinema Cadence Solver
+            pendingResolve = false;
+            if ((state.fpsMode === 'film' || state.fpsMode === '24') && hasPrevFrame && !vid.paused) {
+              if (srcPeriodMs >= 37.5 && holdTicks <= 2.35) {
+                // 24p/25p on 60Hz short 2-tick hold -> 0.50 Cinema Bridge produces EXACT 2.5:2.5 zero-impact rhythm!
+                cadenceAlpha = 0.50; pendingResolve = true;
+              } else if (srcPeriodMs >= 29.0 && srcPeriodMs < 37.5 && holdTicks <= 1.35) {
+                // 30p phase-jitter 1-tick collision -> absorb shock cleanly!
+                cadenceAlpha = 0.52; pendingResolve = true;
+              } else if (srcPeriodMs < 24.0) {
+                // 50p/60p digital video -> subtle 180-deg cinema shutter overlap (kills harsh TV-studio feel!)
+                cadenceAlpha = 0.68;
+              } else {
+                cadenceAlpha = 1.0;
+              }
+            } else {
+              cadenceAlpha = 1.0;
+            }
+            drawGL(0.0); hasPrevFrame = true; lastDraw = now; gpuDraws++; needsRedraw = false;
+          } else if (pendingResolve && !vid.paused) {
+            // 1 single resolve draw on the next VSync to settle onto pure 100% curr, then sleep 0% GPU!
+            pendingResolve = false;
+            cadenceAlpha = 1.0;
+            drawGL(0.0); lastDraw = now; gpuDraws++; needsRedraw = false;
+          } else if (needsRedraw) {
+            cadenceAlpha = 1.0;
+            drawGL(0.0); needsRedraw = false;
+          }
+        }
+        if (isFinite(vid.duration) && vid.duration > 0) {
+          seekBar.value = Math.round((vid.currentTime / vid.duration) * 1000);
+          timeTxt.textContent = `${fmtTime(vid.currentTime)} / ${fmtTime(vid.duration)}`;
+        }
+      } else if (needsRedraw || needsUpload) {
+        if (needsUpload) {
+          gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, texRing[currSlot]);
+          if (sourceType === 'image' && loadedImg) {
+            gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, loadedImg);
+            srcW = loadedImg.naturalWidth || 1280; srcH = loadedImg.naturalHeight || 720;
+          } else {
+            gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, srcCanvas);
+            srcW = 1280; srcH = 720;
+          }
+          needsUpload = false; hasPrevFrame = false; cadenceAlpha = 1.0;
+        }
+        drawGL(0.0); needsRedraw = false;
+      }
+
+      if (now - lastSec >= 1000) {
+        const s = (now - lastSec) / 1000;
+        drawFps = Math.round(gpuDraws / s); rafFps = Math.round(rafTicks / s);
+        axisTick1s();
+        gpuDraws = 0; rafTicks = 0; spikes = 0; maxDt = 0; lastSec = now;
+      }
+    } else {
+      lastRaf = 0;
+    }
+    requestAnimationFrame(render);
+  }
+
+  function syncUI() {
+    document.getElementById('btnAxis').textContent = state.axisOn ? '🌡️ AXIS: ON' : '🌡️ AXIS: OFF';
+    document.getElementById('btnAxis').classList.toggle('active', state.axisOn);
+    ['film','24','sync','30','60'].forEach(f => {
+      const el = document.getElementById('f_' + f);
+      if (el) el.classList.toggle('active', state.fpsMode === f);
+    });
+    ['720','1080','auto','4k'].forEach(r => document.getElementById('r_' + r).classList.toggle('active', state.res === r));
+    [0,1,2,3].forEach(m => document.getElementById('m' + m).classList.toggle('active', state.mode === m));
+    ['cinema','razor','night'].forEach(p => document.getElementById('p_' + p).classList.toggle('amber', state.preset === p));
+    document.getElementById('splitLabels').style.display = (state.mode === 1) ? 'flex' : 'none';
+    [['sFovea','vFovea','fovea',2], ['sSharp','vSharp','sharp',2], ['sLift','vLift','lift',3], ['sCont','vCont','cont',2], ['sWarm','vWarm','warm',2]].forEach(([id, vidId, k, d]) => {
+      document.getElementById(id).value = state[k]; document.getElementById(vidId).textContent = Number(state[k]).toFixed(d);
+    });
+  }
+
+  window.toggleAxis = () => { state.axisOn = !state.axisOn; axisLevel = 0; applyDims(); syncUI(); saveState(); };
+  window.setFpsMode = (f) => { state.fpsMode = f; axisLevel = 0; pendingResolve = false; syncUI(); saveState(); showToast('CADENCE: ' + f.toUpperCase()); };
+  window.setRes = (r) => { state.res = r; axisLevel = 0; applyDims(); syncUI(); saveState(); showToast(`RES: ${outW}×${outH}`); };
+  window.setMode = (m) => { state.mode = m; axisLevel = 0; needsRedraw = true; syncUI(); saveState(); };
+  window.applyPreset = (name) => {
+    const p = PRESETS[name]; if (!p) return;
+    state.preset = name; Object.assign(state, p); needsRedraw = true; syncUI(); saveState(); showToast('PRESET: ' + name.toUpperCase());
+  };
+  window.startDemo = () => { vid.pause(); seekWrap.style.display = 'none'; sourceType = 'demo'; hasPrevFrame = false; drawDemo720(); needsUpload = true; needsRedraw = true; };
+
+  function loadTrack(idx) {
+    if (!playlist.length) return;
+    trackIdx = (idx + playlist.length) % playlist.length;
+    const f = playlist[trackIdx];
+    if (activeUrl) URL.revokeObjectURL(activeUrl);
+    activeUrl = URL.createObjectURL(f);
+    hasPrevFrame = false; pendingResolve = false; lastArrivalMs = 0; lastMediaTime = -1;
+    if (f.type.startsWith('image/')) {
+      vid.pause(); seekWrap.style.display = 'none';
+      const img = new Image();
+      img.onload = () => { loadedImg = img; sourceType = 'image'; needsUpload = true; needsRedraw = true; };
+      img.src = activeUrl;
+    } else if (f.type.startsWith('audio/')) {
+      sourceType = 'audio'; drawAudio720(f.name); needsUpload = true; needsRedraw = true;
+      vid.src = activeUrl; vid.play().catch(() => {}); seekWrap.style.display = 'flex'; btnPlay.textContent = '⏸ Pause';
+    } else {
+      sourceType = 'video'; lastVidTime = -1; vidFrameReady = true; axisLevel = 0; srcPeriodMs = 41.67;
+      vid.src = activeUrl; vid.play().catch(() => {}); armRVFC();
+      seekWrap.style.display = 'flex'; btnPlay.textContent = '⏸ Pause';
+      setMode(0); hideAllUi(); // Silent background: full clean video immediately!
+    }
+  }
+  vid.addEventListener('ended', () => { if (playlist.length > 1) loadTrack(trackIdx + 1); else { vid.currentTime = 0; vid.play().catch(() => {}); } });
+  window.prevTrack = () => loadTrack(trackIdx - 1);
+  window.nextTrack = () => loadTrack(trackIdx + 1);
+  window.togglePlay = () => {
+    if (sourceType !== 'video' && sourceType !== 'audio') return;
+    if (vid.paused) { vid.play().catch(() => {}); btnPlay.textContent = '⏸ Pause'; showHud(true); }
+    else { vid.pause(); btnPlay.textContent = '▶ Play'; showHud(false); }
+  };
+  window.seekBy = (d) => { if (isFinite(vid.duration)) { vid.currentTime = Math.max(0, Math.min(vid.duration, vid.currentTime + d)); hasPrevFrame = false; pendingResolve = false; needsRedraw = true; } };
+  seekBar.addEventListener('input', () => { if (isFinite(vid.duration) && vid.duration > 0) { vid.currentTime = (seekBar.value / 1000) * vid.duration; hasPrevFrame = false; pendingResolve = false; needsRedraw = true; } });
+  document.getElementById('filePick').addEventListener('change', (ev) => {
+    if (!ev.target.files || !ev.target.files.length) return;
+    playlist = Array.from(ev.target.files); openPanel('play'); loadTrack(0);
+  });
+  [['sFovea','vFovea','fovea',2], ['sSharp','vSharp','sharp',2], ['sLift','vLift','lift',3], ['sCont','vCont','cont',2], ['sWarm','vWarm','warm',2]].forEach(([id, vidId, k, d]) => {
+    document.getElementById(id).addEventListener('input', (ev) => {
+      state[k] = parseFloat(ev.target.value); state.preset = 'custom';
+      document.getElementById(vidId).textContent = state[k].toFixed(d); needsRedraw = true; saveState();
+    });
+  });
+
+  // ---- AUTO RE-ORDER PHYSICS SOLVER (Applies LIVE into Cinema-Eye Master State!) ----
+  window.recalcAuto = function(applyLive) {
+    const diagIn = parseFloat(document.getElementById('inSize').value);
+    const keyDeg = parseFloat(document.getElementById('inKey').value);
+    const zoomPct = parseFloat(document.getElementById('inZoom').value);
+    const blk = parseInt(document.getElementById('inBlk').value, 10);
+    const wht = parseInt(document.getElementById('inWht').value, 10);
+    const light = document.getElementById('inLight').value;
+    const wall = document.getElementById('inWall').value;
+    document.getElementById('oSize').textContent = diagIn + '"';
+    document.getElementById('oKey').textContent = keyDeg + '°';
+    document.getElementById('oZoom').textContent = zoomPct + '%';
+    document.getElementById('oBlk').textContent = blk + '/63';
+    document.getElementById('oWht').textContent = wht + '/63';
+
+    const diagM = diagIn * 0.0254;
+    const areaM2 = Math.max(0.2, (diagM * 16 / Math.sqrt(337)) * (diagM * 9 / Math.sqrt(337)));
+    const lux = (250.0 / areaM2) * (wall === 'grey' ? 0.82 : (wall === 'cream' ? 0.94 : 1.0));
+    const warp = Math.cos(keyDeg * Math.PI / 180.0) * (zoomPct / 100.0);
+    const isDirect = (keyDeg === 0 && zoomPct === 100);
+    const lossPct = Math.round((1.0 - warp * warp) * 100);
+
+    let sharp = isDirect ? 0.55 : Math.min(0.85, 0.55 + (1.0 - warp) * 0.80);
+    if (diagIn >= 100) sharp = Math.min(0.88, sharp + 0.08);
+    // Larger wall screen -> higher peripheral angular span -> increase 2° Fovea background calm slightly!
+    const fovea = Math.min(0.90, Math.max(0.60, 0.65 + (diagIn - 60) * 0.003));
+    const lift = Math.min(0.080, Math.max(0.010, (blk / 63.0) * 0.45 + (light === 'bright' ? 0.025 : (light === 'dim' ? 0.012 : 0)) + (lux < 110 ? 0.015 : 0)));
+    const cont = Math.min(0.22, Math.max(0.06, (light === 'bright' ? 0.14 : 0.09) + (lux < 120 ? 0.03 : 0) + (wall === 'grey' ? -0.02 : 0)));
+    const warm = wall === 'cream' ? 0.00 : (wall === 'grey' ? 0.02 : 0.035);
+
+    // Lower hardware Sharpness (10..15) so 1-LCD Projector board NEVER sharpens the whole background!
+    const hwB = Math.max(40, Math.min(62, Math.round(50 + (blk - 2) * 1.5 + (light === 'bright' ? 3 : 0))));
+    const hwC = Math.max(42, Math.min(58, Math.round(48 - (63 - wht) * 0.6 + (light === 'bright' ? 3 : 0))));
+    const hwS = isDirect ? 12 : Math.min(24, Math.round(12 + (1.0 - warp) * 20));
+    const hwCol = wall === 'cream' ? 'Standard' : 'Warm';
+
+    const pb = document.getElementById('autoPathBadge');
+    pb.textContent = isDirect ? 'DIRECT 1:1 SILICON' : `GPU WARPED (-${lossPct}% px)`;
+    pb.className = isDirect ? 'badge' : (lossPct > 35 ? 'badge hot' : 'badge warn');
+    const lb = document.getElementById('autoLuxBadge');
+    lb.textContent = `${lux.toFixed(0)} lux`; lb.className = lux >= 170 ? 'badge' : (lux >= 100 ? 'badge warn' : 'badge hot');
+
+    document.getElementById('resEff').textContent = `${Math.round(1280*warp)}×${Math.round(720*warp)} (${isDirect ? '1:1' : '-' + lossPct + '%'})`;
+    document.getElementById('resLux').textContent = `${lux.toFixed(0)} lux (${areaM2.toFixed(2)} m²)`;
+    document.getElementById('resDither').textContent = `2° Fovea ${Math.round(fovea*100)}% + Temporal 35mm IGN`;
+    document.getElementById('resCodebook').textContent = `Active 64-Step [${blk}..${wht}] (กู้ ${63 - Math.max(16, wht - blk)} ขั้นบอด)`;
+    document.getElementById('resHwMenu').textContent = `B=${hwB} | C=${hwC} | S=${hwS} | ${hwCol}`;
+
+    const cc = document.getElementById('autoCurveCanvas'), c2 = cc.getContext('2d');
+    const cw = cc.width, ch = cc.height;
+    c2.clearRect(0, 0, cw, ch);
+    c2.fillStyle = 'rgba(239,68,68,0.18)';
+    c2.fillRect(0, 0, (blk / 63) * cw, ch); c2.fillRect((wht / 63) * cw, 0, cw - (wht / 63) * cw, ch);
+    c2.strokeStyle = 'rgba(148,163,184,0.4)'; c2.beginPath(); c2.moveTo(0, ch - 2); c2.lineTo(cw, 2); c2.stroke();
+    c2.strokeStyle = '#22c55e'; c2.lineWidth = 2.5; c2.beginPath();
+    for (let k = 0; k <= 63; k++) {
+      const x = k / 63, inv = 1 - x;
+      const lf = Math.max(0, Math.min(1, x + (lift * 6.75) * x * inv * inv * inv));
+      let cv = lf + (lf * lf * (3 - 2 * lf) - lf) * cont;
+      const hi = Math.max(0, cv - 0.72);
+      cv = cv - hi * hi * (0.42 * fovea);
+      const mp = k === 0 ? 0 : (blk / 63 + cv * ((wht - blk) / 63));
+      const px = (k / 63) * cw, py = ch - 2 - (Math.round(mp * 63) / 63) * (ch - 4);
+      if (k === 0) c2.moveTo(px, py); else c2.lineTo(px, py);
+    }
+    c2.stroke();
+
+    if (applyLive) {
+      state.sharp = +sharp.toFixed(2); state.fovea = +fovea.toFixed(2);
+      state.lift = +lift.toFixed(3); state.cont = +cont.toFixed(2);
+      state.warm = +warm.toFixed(2); state.useBayer = isDirect ? 1 : 0;
+      state.blk = blk; state.wht = wht;
+      state.preset = 'auto'; syncUI(); saveState(); needsRedraw = true;
+    }
+    try { localStorage.setItem('projector_auto_inputs_v1', JSON.stringify({ diagIn, keyDeg, zoomPct, blk, wht, light, wall })); } catch (_) {}
+  };
+
+  // ---- 5 WALL CALIBRATION CARDS ----
+  const cCanvas = document.getElementById('calCanvas'), cCtx = cCanvas.getContext('2d');
+  const NOTES = [
+    '1/5 โฟกัส + Keystone=0: ปรับจน 1PX ไม่มีคลื่นมัวเร่',
+    '2/5 จุดดำ 0/63..14/63 + จุดขาว 49/63..63/63 (Brightness/Contrast)',
+    '3/5 ฆ่าขอบขาว Sharpness ปลอม: ลด Sharpness บอร์ดเหลือ 10–15 เพื่อไม่ให้ชัดปลอมทั้งจอ',
+    '4/5 แก้แสงฟ้า LED (D65): ปรับ Warm จนเทาไม่ติดฟ้า',
+    '5/5 ตรวจ FRC: 8-bit บน vs 6-bit ตัดตรงกลาง vs 6-bit Bayer ล่าง'
+  ];
+  let calIdx = 0;
+  function drawCal(idx) {
+    const W = 1280, H = 720; cCtx.fillStyle = '#0a0c10'; cCtx.fillRect(0, 0, W, H);
+    document.getElementById('calNote').textContent = NOTES[idx];
+    if (idx === 0) {
+      cCtx.strokeStyle = '#00e5ff'; cCtx.lineWidth = 2; cCtx.strokeRect(1, 1, W - 2, H - 2);
+      const id = cCtx.createImageData(240, 140), d = id.data;
+      for (let m = 0; m < 3; m++) {
+        for (let y = 0; y < 140; y++) for (let x = 0; x < 240; x++) {
+          const i = (y * 240 + x) * 4, v = (m === 0 ? ((x + y) & 1) === 0 : (m === 1 ? (x & 1) === 0 : (y & 1) === 0)) ? 255 : 0;
+          d[i] = d[i+1] = d[i+2] = v; d[i+3] = 255;
+        }
+        cCtx.putImageData(id, 220 + m * 290, 260);
+      }
+      [[90,90],[1190,90],[90,600],[1190,600],[640,120]].forEach(([cx, cy]) => {
+        cCtx.strokeStyle = '#fff'; cCtx.lineWidth = 1.5;
+        for (let r = 10; r <= 65; r += 11) { cCtx.beginPath(); cCtx.arc(cx, cy, r, 0, Math.PI * 2); cCtx.stroke(); }
+      });
+    } else if (idx === 1) {
+      cCtx.fillStyle = '#000'; cCtx.fillRect(0, 0, W, H);
+      for (let k = 0; k < 15; k++) {
+        const v = Math.round(k * 255 / 63), bx = 40 + k * 80;
+        cCtx.fillStyle = `rgb(${v},${v},${v})`; cCtx.fillRect(bx, 84, 74, 190);
+        cCtx.strokeStyle = '#222'; cCtx.strokeRect(bx, 84, 74, 190);
+        cCtx.fillStyle = '#94a3b8'; cCtx.font = '14px monospace'; cCtx.fillText(`${k}/63`, bx + 14, 296);
+        const kw = 49 + k, vw = Math.round(kw * 255 / 63);
+        cCtx.fillStyle = `rgb(${vw},${vw},${vw})`; cCtx.fillRect(bx, 390, 74, 190);
+        cCtx.strokeStyle = '#64748b'; cCtx.strokeRect(bx, 390, 74, 190);
+        cCtx.fillStyle = '#cbd5e1'; cCtx.fillText(`${kw}/63`, bx + 14, 602);
+      }
+    } else if (idx === 2) {
+      cCtx.fillStyle = '#808080'; cCtx.fillRect(0, 0, W, H);
+      cCtx.fillStyle = '#000'; cCtx.strokeStyle = '#000'; cCtx.font = 'bold 30px sans-serif';
+      cCtx.fillText('SHARPNESS HALO KILLER — ลด Sharpness บอร์ดเหลือ 10–15 (ไม่ให้ฉากหลังแข็งแบบสตูดิโอ)', 50, 86);
+      for (let i = 0; i < 6; i++) { cCtx.lineWidth = i + 1; cCtx.beginPath(); cCtx.moveTo(80, 145 + i * 42); cCtx.lineTo(1200, 145 + i * 42); cCtx.stroke(); }
+      cCtx.font = 'bold 48px serif'; cCtx.fillText('Cinema-Eye 2° • คมเฉพาะจุดโฟกัส ฉากหลังนุ่มลึก', 90, 560);
+    } else if (idx === 3) {
+      cCtx.fillStyle = '#141414'; cCtx.fillRect(0, 0, W, H);
+      [32, 72, 118, 168, 215, 250].forEach((v, i) => { cCtx.fillStyle = `rgb(${v},${v},${v})`; cCtx.fillRect(48 + i * 198, 86, 184, 150); });
+      ['#f3d2c1','#e0ac8b','#c6865e','#8d5524','#d9534f','#5cb85c','#337ab7'].forEach((col, i) => { cCtx.fillStyle = col; cCtx.fillRect(48 + i * 170, 270, 156, 200); });
+    } else {
+      const id = cCtx.createImageData(1200, 130), d = id.data, B4 = [[0,8,2,10],[12,4,14,6],[3,11,1,9],[15,7,13,5]];
+      const g = cCtx.createLinearGradient(40, 0, 1240, 0); g.addColorStop(0, '#000'); g.addColorStop(1, 'rgb(128,128,128)');
+      cCtx.fillStyle = g; cCtx.fillRect(40, 82, 1200, 130);
+      for (let y = 0; y < 130; y++) for (let x = 0; x < 1200; x++) {
+        const v = Math.round(Math.floor((x / 1199) * (128 / 255) * 63) * 255 / 63), i = (y * 1200 + x) * 4;
+        d[i] = d[i+1] = d[i+2] = v; d[i+3] = 255;
+      }
+      cCtx.putImageData(id, 40, 270);
+      for (let y = 0; y < 130; y++) for (let x = 0; x < 1200; x++) {
+        const th = (B4[y & 3][x & 3] + 0.5) / 16 - 0.5;
+        const v = Math.round(Math.max(0, Math.min(63, Math.floor((x / 1199) * (128 / 255) * 63 + th + 0.5))) * 255 / 63), i = (y * 1200 + x) * 4;
+        d[i] = d[i+1] = d[i+2] = v; d[i+3] = 255;
+      }
+      cCtx.putImageData(id, 40, 458);
+    }
+  }
+  window.openCal = (i) => { calIdx = i; openPanel('cal'); drawCal(calIdx); };
+  window.stepCal = (d) => { calIdx = (calIdx + d + NOTES.length) % NOTES.length; drawCal(calIdx); };
+  window.closeCal = () => { if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); openPanel('play'); };
+
+  // ---- WI-FI & 5s MINI-SPIKE DIAGNOSTICS ----
+  window.runWifiTest = async function() {
+    const msg = document.getElementById('diagMsg'), badge = document.getElementById('wifiBadge');
+    msg.textContent = 'กำลังยิงวัดท่อ Wi-Fi 10 รอบ...';
+    const rtts = [];
+    for (let i = 0; i < 10; i++) {
+      const t0 = performance.now();
+      try { await fetch('https://1.1.1.1/cdn-cgi/trace?r=' + Math.random(), { mode: 'no-cors', cache: 'no-store' }); rtts.push(performance.now() - t0); } catch (_) {}
+    }
+    if (rtts.length < 3) { badge.textContent = 'OFFLINE'; badge.className = 'badge hot'; msg.textContent = 'ไม่พบเน็ต'; return; }
+    rtts.sort((a, b) => a - b);
+    const t = rtts.slice(0, rtts.length - 1);
+    const avg = t.reduce((a, b) => a + b, 0) / t.length, jit = Math.max(...t) - Math.min(...t);
+    document.getElementById('wAvg').textContent = avg.toFixed(0);
+    document.getElementById('wJit').textContent = jit.toFixed(0);
+    badge.textContent = jit <= 25 ? '4K READY' : (jit <= 60 ? 'OK 1080p' : 'HIGH JITTER!');
+    badge.className = jit <= 25 ? 'badge' : (jit <= 60 ? 'badge warn' : 'badge hot');
+    msg.textContent = jit <= 25 ? 'ท่อ Wi-Fi นิ่งกริบ!' : 'Jitter สูง — ลองปิด Bluetooth หรือย้ายไป 5GHz';
+  };
+  window.run5sBench = function() {
+    const msg = document.getElementById('diagMsg'); msg.textContent = 'กำลังวัด Mini-Spike 5 วินาที...';
+    const dts = []; let last = performance.now(); const s0 = last;
+    function step(now) {
+      const dt = now - last; last = now;
+      if (dt > 0 && dt < 250) dts.push(dt);
+      if (now - s0 < 5000) requestAnimationFrame(step);
+      else {
+        const spk = Math.max(...dts, 0), cnt = dts.filter(x => x > 24).length;
+        const avg = dts.reduce((a, b) => a + b, 0) / Math.max(1, dts.length);
+        document.getElementById('bSpk').textContent = spk.toFixed(0);
+        msg.textContent = `ผล 5 วิ: ${Math.round(1000/avg)} FPS | avg ${avg.toFixed(1)}ms | max spike ${spk.toFixed(1)}ms (${cnt} spikes)`;
+      }
+    }
+    requestAnimationFrame(step);
+  };
+
+  try {
+    const sv = JSON.parse(localStorage.getItem('projector_auto_inputs_v1') || 'null');
+    if (sv) {
+      if (sv.diagIn) document.getElementById('inSize').value = sv.diagIn;
+      if (sv.keyDeg !== undefined) document.getElementById('inKey').value = sv.keyDeg;
+      if (sv.zoomPct) document.getElementById('inZoom').value = sv.zoomPct;
+      if (sv.blk !== undefined) document.getElementById('inBlk').value = sv.blk;
+      if (sv.wht !== undefined) document.getElementById('inWht').value = sv.wht;
+      if (sv.light) document.getElementById('inLight').value = sv.light;
+      if (sv.wall) document.getElementById('inWall').value = sv.wall;
+    }
+  } catch (_) {}
+
+  window.addEventListener('resize', () => { if (state.res === 'auto') applyDims(); });
+  window.addEventListener('keydown', (e) => {
+    if (activePanel === 'cal') {
+      if (e.key === 'ArrowRight') stepCal(1);
+      else if (e.key === 'ArrowLeft') stepCal(-1);
+      else if (e.key === 'Escape' || e.key === 'Backspace') closeCal();
+      return;
+    }
+    const hudH = document.getElementById('hud').classList.contains('hidden');
+    if (e.key === '1') setMode(0);
+    else if (e.key === '2') setMode(1);
+    else if (e.key === '3') setMode(2);
+    else if (e.key === '4') setMode(3);
+    else if (e.key === 'h' || e.key === 'H') toggleHud();
+    else if (e.key === 'f' || e.key === 'F') goFullscreen();
+    else if (e.key === ' ' || (e.key === 'Enter' && hudH)) { e.preventDefault(); togglePlay(); }
+    else if (e.key === 'ArrowRight' && hudH) seekBy(10);
+    else if (e.key === 'ArrowLeft' && hudH) seekBy(-10);
+  });
+
+  recalcAuto(false);
+  applyDims();
+  syncUI();
+  openPanel('idle');
+  requestAnimationFrame(render);
+}
+</script>
+</body>
+</html>

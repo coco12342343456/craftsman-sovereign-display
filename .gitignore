@@ -1,0 +1,7 @@
+target/
+__pycache__/
+*.pyc
+*.exe
+*.pdb
+.DS_Store
+Thumbs.db

@@ -1,0 +1,1521 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+<title>Craftsman UNIVERSAL MARATHON v2 — สูตรเรา 100% • ได้ทุกระบบ • เปิดปุ๊บดูได้เลย</title>
+<style>
+  :root {
+    --bg: #070a0f; --panel: #0f1623; --border: #1f2e45;
+    --text: #f1f5f9; --muted: #94a3b8; --accent: #38bdf8;
+    --ok: #22c55e; --warn: #f59e0b; --hot: #ef4444; --vio: #a855f7;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%; height: 100%; overflow: hidden;
+    background: #000; color: var(--text);
+    font-family: system-ui, -apple-system, sans-serif;
+  }
+  #stage { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: #000; }
+  #glCanvas { width: 100vw; height: 100vh; object-fit: contain; image-rendering: pixelated; background: #000; }
+
+  /* 100% Hardware-Composited Sovereign YouTube Stage (0% CPU readback, works on ALL OS!) */
+  #ytStage {
+    position: fixed; inset: 0; z-index: 17; background: #000;
+    display: none; flex-direction: column;
+  }
+  #ytStage.open { display: flex; }
+  #ytTopBar {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+    padding: 8px 12px; background: rgba(7, 11, 19, 0.96); border-bottom: 1px solid #1e293b;
+    transition: max-height 0.2s ease, opacity 0.2s ease;
+  }
+  #ytTopBar.compact { display: none; }
+  #ytFrameWrap {
+    flex: 1; position: relative; background: #000; overflow: hidden;
+    will-change: filter;
+  }
+  #ytFrame {
+    width: 100%; height: 100%; border: 0; display: block; background: #000;
+  }
+  #ytFloatToggle {
+    position: fixed; bottom: 12px; left: 12px; z-index: 25; display: none;
+    background: rgba(15, 23, 42, 0.72); color: #bae6fd; border: 1.5px solid rgba(56, 189, 248, 0.55);
+    padding: 7px 12px; border-radius: 99px; font-size: 13px; font-weight: 800; cursor: pointer;
+  }
+  #ytFloatToggle.show { display: inline-block; }
+
+  #axisBox {
+    position: fixed; top: 8px; left: 10px; z-index: 20;
+    background: rgba(5, 10, 18, 0.88); border: 1.5px solid #10b981;
+    padding: 6px 11px; border-radius: 9px;
+    font-family: monospace; font-size: 12.5px; font-weight: 800; color: #4ade80;
+    pointer-events: none; line-height: 1.4; transition: opacity 0.25s ease;
+  }
+  #axisBox.hidden, #topNav.hidden, #hud.hidden { opacity: 0; pointer-events: none; }
+  #axisBox.warm { border-color: #f59e0b; color: #fcd34d; }
+  #axisBox.hot { border-color: #ef4444; color: #fca5a5; }
+  #subLine { color: #7dd3fc; font-size: 11.5px; font-weight: 700; display: block; }
+
+  #topNav {
+    position: fixed; top: 8px; right: 10px; z-index: 22;
+    display: flex; flex-wrap: wrap; gap: 6px; transition: opacity 0.25s ease;
+  }
+
+  /* Elder-Friendly Large-Print Sovereign TV Home (0% GPU IDLE!) */
+  #cleanLaunch {
+    position: fixed; inset: 0; z-index: 16; overflow-y: auto;
+    background: radial-gradient(circle at top, #0f1b2e 0%, #05070b 75%);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+    padding: 20px 18px 28px; text-align: center;
+  }
+  #cleanLaunch.gone { display: none; }
+  .launchTitle { font-size: 24px; font-weight: 900; color: #e0f2fe; letter-spacing: 0.3px; }
+  .launchSub { font-size: 14px; color: #94a3b8; max-width: 740px; line-height: 1.45; }
+  .mainActions { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+  .playBig {
+    background: #0284c7; color: #fff; border: 2.5px solid #38bdf8;
+    padding: 16px 28px; border-radius: 15px; font-size: 20px; font-weight: 900;
+    cursor: pointer; box-shadow: 0 8px 28px rgba(2,132,199,0.38);
+  }
+  .playBig:focus, .playBig:hover { background: #0369a1; border-color: #bae6fd; outline: none; }
+  .ytBig {
+    background: #b91c1c; color: #fff; border: 2.5px solid #f87171;
+    padding: 16px 28px; border-radius: 15px; font-size: 20px; font-weight: 900;
+    cursor: pointer; box-shadow: 0 8px 28px rgba(185,28,28,0.38);
+  }
+  .ytBig:focus, .ytBig:hover { background: #991b1b; border-color: #fecaca; outline: none; }
+  .sceneRow { display: flex; flex-wrap: wrap; gap: 9px; justify-content: center; max-width: 880px; }
+  .sceneBtn {
+    background: #132033; color: #f8fafc; border: 2px solid #334155;
+    padding: 11px 16px; border-radius: 12px; font-size: 15.5px; font-weight: 800; cursor: pointer;
+  }
+  .sceneBtn:focus, .sceneBtn:hover { border-color: #38bdf8; background: #1e293b; outline: none; }
+  .sceneBtn.picked { background: #15803d; border-color: #4ade80; color: #fff; }
+
+  /* Giant Elder Favorite Channels Box right on Home Screen */
+  .favBox {
+    width: 100%; max-width: 880px; background: rgba(15, 23, 42, 0.82);
+    border: 1.5px solid #243652; border-radius: 14px; padding: 12px 14px;
+    display: flex; flex-direction: column; gap: 9px;
+  }
+  .favHead { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; font-size: 13.5px; font-weight: 800; color: #7dd3fc; }
+  .favGrid { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+  .favTile {
+    background: #17253a; color: #f8fafc; border: 2px solid #334155;
+    padding: 10px 16px; border-radius: 11px; font-size: 15.5px; font-weight: 800;
+    cursor: pointer; display: inline-flex; align-items: center; gap: 8px;
+  }
+  .favTile:hover, .favTile:focus { border-color: #fbbf24; background: #1e324d; outline: none; }
+  .favDel {
+    background: rgba(239,68,68,0.22); color: #fca5a5; border: 1px solid #ef4444;
+    border-radius: 6px; padding: 1px 6px; font-size: 12px; font-weight: 900; cursor: pointer;
+  }
+  .urlBar { display: flex; flex-wrap: wrap; gap: 7px; justify-content: center; }
+  .txtIn {
+    background: #09101d; color: #f8fafc; border: 1.5px solid #334155;
+    padding: 9px 12px; border-radius: 9px; font-size: 14px; outline: none;
+  }
+  .txtIn:focus { border-color: #38bdf8; }
+
+  .quietRow { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+  .quietBtn {
+    background: rgba(30, 41, 59, 0.78); color: #cbd5e1; border: 1.5px solid #334155;
+    padding: 9px 15px; border-radius: 10px; font-size: 14px; font-weight: 700; cursor: pointer;
+  }
+  .quietBtn:focus, .quietBtn:hover { border-color: #38bdf8; color: #fff; outline: none; }
+
+  #gearDot {
+    position: fixed; bottom: 10px; right: 12px; z-index: 21;
+    width: 38px; height: 38px; border-radius: 50%;
+    background: rgba(15, 23, 42, 0.42); border: 1.5px solid rgba(148, 163, 184, 0.30);
+    color: rgba(226, 232, 240, 0.75); font-size: 18px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+  }
+  #gearDot:hover, #gearDot:focus { background: rgba(15, 23, 42, 0.92); color: #38bdf8; border-color: #38bdf8; outline: none; }
+
+  .btn {
+    background: #1a2436; color: #f8fafc; border: 2px solid #2d3c56;
+    padding: 7px 11px; border-radius: 8px; font-size: 13.5px; font-weight: 800;
+    cursor: pointer; outline: none; text-decoration: none; display: inline-block;
+  }
+  .btn:focus, .btn:hover { border-color: var(--accent); background: #0d1422; }
+  .btn.active { background: #15803d; border-color: #4ade80; color: #fff; }
+  .btn.blue { background: #0369a1; border-color: #38bdf8; }
+  .btn.amber { background: #92400e; border-color: #fbbf24; }
+  .btn.red { background: #991b1b; border-color: #f87171; }
+
+  #hud {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 15;
+    background: linear-gradient(transparent, rgba(4, 8, 15, 0.97) 14%);
+    padding: 16px 14px 11px; transition: opacity 0.2s ease;
+  }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 6px; }
+  label.slider {
+    display: flex; align-items: center; gap: 5px;
+    background: #0f172a; border: 1px solid #334155;
+    padding: 5px 8px; border-radius: 8px; font-size: 12px; font-weight: 700;
+  }
+  input[type=range] { width: 74px; accent-color: #38bdf8; }
+  #seekWrap {
+    display: none; align-items: center; gap: 7px; margin-bottom: 6px;
+    background: rgba(15, 23, 42, 0.94); padding: 6px 10px; border-radius: 8px;
+  }
+  #seekBar { flex: 1; accent-color: #4ade80; }
+  #timeTxt { font-family: monospace; font-size: 13px; color: #e2e8f0; min-width: 110px; text-align: right; }
+
+  #splitLabels {
+    position: fixed; top: 56px; left: 0; right: 0; display: none;
+    justify-content: space-between; padding: 0 24px; pointer-events: none; z-index: 14;
+    font-weight: 900; font-size: 15px; text-shadow: 0 2px 6px #000;
+  }
+  #splitLabels .l { color: #fca5a5; } #splitLabels .r { color: #86efac; }
+
+  #toast {
+    position: fixed; top: 54px; left: 50%; transform: translateX(-50%);
+    background: rgba(2, 132, 199, 0.96); color: #fff; font-weight: 800;
+    padding: 8px 16px; border-radius: 9px; font-size: 14px;
+    opacity: 0; pointer-events: none; transition: opacity 0.2s; z-index: 40;
+    max-width: 90vw; text-align: center;
+  }
+  #toast.show { opacity: 1; }
+
+  .overlayPanel {
+    position: fixed; inset: 0; z-index: 18; background: rgba(7, 10, 15, 0.98);
+    display: none; overflow-y: auto; padding: 58px 16px 20px;
+  }
+  .overlayPanel.open { display: block; }
+  .wrap { max-width: 1080px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+  .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 12px; }
+  .card {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
+    padding: 14px 16px; display: flex; flex-direction: column; gap: 9px;
+  }
+  .ctitle { font-size: 13px; font-weight: 900; color: #bae6fd; text-transform: uppercase; display: flex; justify-content: space-between; align-items: center; }
+  .badge { font-size: 12px; font-weight: 800; padding: 3px 10px; border-radius: 99px; background: rgba(34,197,94,0.16); color: var(--ok); border: 1px solid rgba(34,197,94,0.45); }
+  .badge.warn { background: rgba(245,158,11,0.16); color: var(--warn); border-color: rgba(245,158,11,0.45); }
+  .badge.hot { background: rgba(239,68,68,0.16); color: var(--hot); border-color: rgba(239,68,68,0.45); }
+  .kv { display: flex; justify-content: space-between; align-items: center; font-size: 13.5px; padding: 6px 0; border-bottom: 1px solid #182234; gap: 10px; }
+  .kv:last-child { border-bottom: none; }
+  .kv .k { color: #cbd5e1; }
+  .kv .v { font-weight: 800; font-family: monospace; text-align: right; color: #f8fafc; }
+  .noteBox {
+    background: #09111e; border: 1px solid #1e3a5f; border-radius: 9px;
+    padding: 10px 12px; font-size: 13px; color: #cbd5e1; line-height: 1.55;
+  }
+  .warnBox {
+    background: rgba(120, 53, 15, 0.25); border: 1px solid #d97706; border-radius: 9px;
+    padding: 10px 12px; font-size: 13px; color: #fde68a; line-height: 1.55;
+  }
+  canvas.graph { width: 100%; height: 90px; background: #080c14; border: 1px solid var(--border); border-radius: 8px; display: block; }
+  .stats3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .stat { background: #090e17; border: 1px solid var(--border); border-radius: 8px; padding: 10px; text-align: center; }
+  .stat .v { font-size: 20px; font-weight: 900; font-family: monospace; color: #4ade80; }
+  .stat .l { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+
+  #calWrap {
+    position: fixed; inset: 0; background: #000; z-index: 30; display: none;
+    align-items: center; justify-content: center;
+  }
+  #calCanvas { width: 100vw; height: 100vh; object-fit: contain; image-rendering: pixelated; }
+  #calBar {
+    position: fixed; bottom: 10px; left: 50%; transform: translateX(-50%); z-index: 32;
+    background: rgba(8, 12, 20, 0.95); border: 1.5px solid #38bdf8; border-radius: 10px;
+    padding: 8px 12px; display: flex; flex-wrap: wrap; gap: 7px; align-items: center; max-width: 96vw;
+  }
+  #calNote { font-size: 13px; color: #fde047; font-weight: 800; padding: 0 6px; }
+</style>
+</head>
+<body>
+
+<!-- LIVE MARATHON 6-BIT WEBGL STAGE (Local / USB Movies, Music, Photos) -->
+<div id="stage" onclick="onStageClick()">
+  <canvas id="glCanvas" width="1280" height="720"></canvas>
+</div>
+
+<!-- 100% CRAFTSMAN SOVEREIGN YOUTUBE STAGE (Hardware-Composited Filter — Zero 3rd-Party App!) -->
+<div id="ytStage">
+  <div id="ytTopBar">
+    <button class="btn" onclick="closeYtHome()">🏠 หน้าแรก</button>
+    <button id="yt_far" class="btn amber" onclick="setYtPreset('far')">🔭 ไกล 3–4 ม.</button>
+    <button id="yt_tilt" class="btn" onclick="setYtPreset('tilt')">📐 บิดมุม</button>
+    <button id="yt_ceil" class="btn" onclick="setYtPreset('ceil')">🛏️ เพดาน 1 ม.</button>
+    <button id="yt_eco12" class="btn" onclick="setYtPreset('eco12')">❄️ อึด 12 ชม.</button>
+    <button id="yt_raw" class="btn" onclick="setYtPreset('raw')">ภาพเดิม</button>
+    <input id="ytBarUrl" class="txtIn" style="flex:1;min-width:170px;padding:6px 10px" placeholder="วางลิงก์ YouTube / Playlist แล้วกด ▶" />
+    <button class="btn red" onclick="playYtFromInput('ytBarUrl')">▶ เล่น</button>
+    <button class="btn blue" onclick="toggleYtBar()">ซ่อนแถบ</button>
+    <button class="btn" onclick="goFullscreen()">⛶</button>
+  </div>
+  <div id="ytFrameWrap">
+    <iframe id="ytFrame" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+  </div>
+</div>
+<button id="ytFloatToggle" onclick="toggleYtBar()">⚙ สลับโหมด / เปลี่ยนช่อง</button>
+
+<!-- CLEAN LARGE-PRINT SOVEREIGN HOME SCREEN (0% GPU IDLE — Works on 1-LCD Projector, Windows, Android, Mac, TV!) -->
+<div id="cleanLaunch">
+  <div class="launchTitle">🍊 CRAFTSMAN UNIVERSAL MARATHON — สูตรเรา 100% เปิดปุ๊บดูได้เลย</div>
+  <div class="launchSub">ชัดเต็มจอไม่ต้องซูม • สีแจ่มถนอมผิวไม่แสบตา • สลับไกล 3–4 ม. / บิดมุม / เพดาน 1 ม. • อึด 8–12 ชม./วัน • ใช้ได้ทุกระบบ (ไม่ต้องพึ่งแอปนอก!)</div>
+
+  <div class="sceneRow">
+    <button id="ls_far" class="sceneBtn picked" onclick="pickLaunchScene('far')">🔭 ไกล 3–4 ม. (ชัดเต็มจอ)</button>
+    <button id="ls_tilt" class="sceneBtn" onclick="pickLaunchScene('tilt')">📐 บิดมุมห้อง (แก้เอียง)</button>
+    <button id="ls_ceil" class="sceneBtn" onclick="pickLaunchScene('ceil')">🛏️ เพดาน 1 ม. (ไม่แสบตา)</button>
+    <button id="ls_eco12" class="sceneBtn" onclick="pickLaunchScene('eco12')">🛡️ อึด 12 ชม. (เย็นสุด)</button>
+  </div>
+
+  <div class="mainActions">
+    <button class="playBig" onclick="document.getElementById('filePick').click()">📂 เปิดหนัง / คลิป / เพลง (USB/เครื่อง)</button>
+    <button class="ytBig" onclick="openYtPortal()">▶ เปิด YouTube สูตรเรา</button>
+  </div>
+
+  <!-- GIANT 1-TAP ELDER FAVORITE CHANNELS (Saved permanently in localStorage!) -->
+  <div class="favBox">
+    <div class="favHead">
+      <span>📺 ช่องโปรดคนแก่ (กด 1 ครั้งเล่น YouTube + ติดสูตรสีแจ่มไม่แสบตาทันที!)</span>
+      <a class="btn" style="padding:4px 9px;font-size:12px" href="https://m.youtube.com" target="_blank" rel="noopener">🌐 เปิดเว็บ YouTube เต็ม</a>
+    </div>
+    <div id="favGrid" class="favGrid"></div>
+    <div class="urlBar">
+      <input id="homeYtName" class="txtIn" style="width:180px" placeholder="ตั้งชื่อช่อง (เช่น ธรรมะ)" />
+      <input id="homeYtUrl" class="txtIn" style="flex:1;min-width:220px" placeholder="วางลิงก์ YouTube คลิป / ไลฟ์ / Playlist" />
+      <button class="btn red" onclick="playYtFromInput('homeYtUrl')">▶ เล่นทันที</button>
+      <button class="btn active" onclick="addFavChannel()">➕ บันทึกเป็นปุ่มใหญ่</button>
+    </div>
+  </div>
+
+  <div class="quietRow">
+    <button class="quietBtn" onclick="enterDemoClean()">👁 เดโมเทียบชัด/สี</button>
+    <button class="quietBtn" onclick="openPanel('auto')">🧠 จูนระยะ 1–4.5 ม.</button>
+    <button class="quietBtn" onclick="openCal(0)">📐 แผ่นเช็คเอียง/สีคนแก่</button>
+    <button class="quietBtn" onclick="openPanel('ram')">🛡️ ทนร้อน 12 ชม. / ทุกระบบ</button>
+  </div>
+</div>
+
+<button id="gearDot" title="ตั้งค่า Craftsman (H)" onclick="toggleHud()">⚙</button>
+
+<div id="axisBox" class="hidden">
+  <span id="axisLine">MARATHON 12H READY</span>
+  <span id="subLine">FAR 3-4m • FULL-FRAME CLEAR • ANTI-GLARE</span>
+</div>
+<div id="splitLabels">
+  <span class="l">ซ้าย: ภาพเดิม 8-BIT (ซีด/จมระยะไกล)</span>
+  <span class="r">ขวา: MARATHON ชัดเต็มจอ + สีแจ่มสบายตา</span>
+</div>
+<div id="toast"></div>
+
+<div id="topNav" class="hidden">
+  <button class="btn" onclick="openPanel('idle')">🏠 หน้าแรก</button>
+  <button id="nav_play" class="btn active" onclick="openPanel('play')">🎬 เล่นไฟล์</button>
+  <button id="nav_auto" class="btn" onclick="openPanel('auto')">🧠 ระยะ 1–4.5 ม.</button>
+  <button id="nav_cal" class="btn" onclick="openCal(0)">📐 เช็คเอียง/สี</button>
+  <button id="nav_ram" class="btn" onclick="openPanel('ram')">🛡️ อึด 12 ชม.</button>
+  <button class="btn" onclick="hideAllUi()">✕ ซ่อน</button>
+</div>
+
+<!-- PLAYER HUD (Local/USB WebGL 6-bit Engine) -->
+<div id="hud" class="hidden">
+  <div id="seekWrap">
+    <button class="btn" onclick="prevTrack()">⏮</button>
+    <button class="btn" onclick="seekBy(-10)">-10วิ</button>
+    <button id="btnPlay" class="btn blue" onclick="togglePlay()">⏸ หยุด</button>
+    <button class="btn" onclick="seekBy(10)">+10วิ</button>
+    <button class="btn" onclick="nextTrack()">⏭</button>
+    <input id="seekBar" type="range" min="0" max="1000" value="0" />
+    <span id="timeTxt">00:00 / 00:00</span>
+  </div>
+  <div class="row">
+    <button class="btn" onclick="openPanel('idle')">🏠</button>
+    <button id="btnAxis" class="btn active" onclick="toggleAxis()">🛡️ อึด12ชม: ON</button>
+    <button class="btn blue" onclick="document.getElementById('filePick').click()">📂 เปิดไฟล์</button>
+    <input id="filePick" type="file" accept="video/*,image/*,audio/*" multiple style="display:none" />
+    <button class="btn" onclick="startDemo()">👁 Demo</button>
+    <button id="p_far" class="btn amber" onclick="applyPreset('far')">🔭 ไกล 3–4 ม.</button>
+    <button id="p_tilt" class="btn" onclick="applyPreset('tilt')">📐 บิดมุม</button>
+    <button id="p_ceil" class="btn" onclick="applyPreset('ceil')">🛏️ เพดาน 1 ม.</button>
+    <button id="p_eco12" class="btn" onclick="applyPreset('eco12')">❄️ เย็นสุด 12 ชม.</button>
+    <button class="btn" onclick="goFullscreen()">⛶ เต็มจอ</button>
+  </div>
+  <div class="row">
+    <button id="f_cool30" class="btn active" onclick="setFpsMode('cool30')">❄️ ล็อกเย็น ≤30</button>
+    <button id="f_film" class="btn" onclick="setFpsMode('film')">🎬 สมูท 2.5:2.5</button>
+    <button id="f_sync" class="btn" onclick="setFpsMode('sync')">⚡ ซิงก์แท้</button>
+    <button id="m0" class="btn active" onclick="setMode(0)">✨ ชัดเต็มจอ</button>
+    <button id="m3" class="btn" onclick="setMode(3)">🪶 เย็นพิเศษ</button>
+    <button id="m1" class="btn" onclick="setMode(1)">เทียบ ซ้าย/ขวา</button>
+    <button id="m2" class="btn" onclick="setMode(2)">ภาพเดิม</button>
+    <button id="t_left" class="btn" onclick="setTiltQuick(-0.75)">◀ ซ้ายไกล</button>
+    <button id="t_mid" class="btn active" onclick="setTiltQuick(0.0)">● ตรง 0°</button>
+    <button id="t_right" class="btn" onclick="setTiltQuick(0.75)">ขวาไกล ▶</button>
+  </div>
+  <div class="row">
+    <label class="slider">คมเต็มจอ <input id="sSharp" type="range" min="0" max="1" step="0.02" /><span id="vSharp"></span></label>
+    <label class="slider">สีแจ่ม <input id="sVib" type="range" min="0" max="0.45" step="0.02" /><span id="vVib"></span></label>
+    <label class="slider">ดึงแสงกลาง <input id="sMid" type="range" min="0" max="0.22" step="0.01" /><span id="vMid"></span></label>
+    <label class="slider">กันแสบตา <input id="sGlare" type="range" min="0.10" max="0.90" step="0.05" /><span id="vGlare"></span></label>
+    <label class="slider">เพดานหรี่ <input id="sPeak" type="range" min="0.65" max="1.00" step="0.02" /><span id="vPeak"></span></label>
+    <label class="slider">แก้ฟ้า <input id="sWarm" type="range" min="0" max="0.10" step="0.005" /><span id="vWarm"></span></label>
+    <label class="slider">เอียง L↔R <input id="sTilt" type="range" min="-1" max="1" step="0.05" /><span id="vTilt"></span></label>
+  </div>
+</div>
+
+<!-- PANEL 2: DYNAMIC DISTANCE (1.0m - 4.5m) & CORNER-TILT PHYSICS SOLVER -->
+<div id="panel_auto" class="overlayPanel">
+  <div class="wrap">
+    <div class="grid2">
+      <div class="card">
+        <div class="ctitle"><span>🧠 จูนออโต้ตามระยะฉายจริง (1 ม. เพดาน ↔ 4.5 ม. มุมห้อง)</span><span id="autoPathBadge" class="badge">DIRECT 1:1</span></div>
+        <div class="kv"><span class="k">ระยะฉายจากเลนส์ถึงผนัง/เพดาน (<b id="oDist">3.5 ม.</b>)</span><input id="inDist" type="range" min="1.0" max="4.5" step="0.1" value="3.5" oninput="recalcAuto(true)" style="width:160px"/></div>
+        <div class="kv"><span class="k">มุมบิดเอียงมุมห้อง (<b id="oKey">0°</b>)</span><input id="inKey" type="range" min="0" max="35" step="5" value="0" oninput="recalcAuto(true)" style="width:160px"/></div>
+        <div class="kv"><span class="k">ฝั่งที่อยู่ไกลผนังกว่า (เวลาบิดมุม)</span>
+          <select id="inSide" onchange="recalcAuto(true)" style="background:#090e17;color:#fff;border:1px solid #334155;padding:5px 8px;border-radius:6px;font-weight:700">
+            <option value="0">ตรงกลาง (ไม่เอียง)</option>
+            <option value="1">ฝั่งขวาไกลกว่า (ตั้งมุมซ้าย)</option>
+            <option value="-1">ฝั่งซ้ายไกลกว่า (ตั้งมุมขวา)</option>
+          </select>
+        </div>
+        <div class="kv"><span class="k">แสงในห้องตอนนี้</span>
+          <select id="inLight" onchange="recalcAuto(true)" style="background:#090e17;color:#fff;border:1px solid #334155;padding:5px 8px;border-radius:6px;font-weight:700">
+            <option value="dark">ปิดไฟมืด (กลางคืน)</option>
+            <option value="dim" selected>สลัว / ไฟหัวเตียงคนแก่</option>
+            <option value="bright">เปิดไฟห้อง / กลางวัน</option>
+          </select>
+        </div>
+        <div class="kv"><span class="k">สีผนัง / เพดาน</span>
+          <select id="inWall" onchange="recalcAuto(true)" style="background:#090e17;color:#fff;border:1px solid #334155;padding:5px 8px;border-radius:6px;font-weight:700">
+            <option value="white" selected>ผนัง / เพดานขาว</option>
+            <option value="cream">ผนังครีม / เหลืองอ่อน</option>
+            <option value="grey">ผนังเทา</option>
+          </select>
+        </div>
+        <div class="kv"><span class="k">จุดดำบอด [0..10] (<b id="oBlk">2/63</b>)</span><input id="inBlk" type="range" min="0" max="10" step="1" value="2" oninput="recalcAuto(true)" style="width:160px"/></div>
+        <div class="kv"><span class="k">จุดขาวบอด [53..63] (<b id="oWht">61/63</b>)</span><input id="inWht" type="range" min="53" max="63" step="1" value="61" oninput="recalcAuto(true)" style="width:160px"/></div>
+      </div>
+      <div class="card">
+        <div class="ctitle"><span>📊 ผลคำนวณฟิสิกส์ 1/r² + 1-LCD Thermal</span><span id="autoLuxBadge" class="badge">OK</span></div>
+        <div class="kv"><span class="k">ขนาดจอประมาณ (Throw ~1.25:1, Zoom 100%)</span><span id="resDiag" class="v">-</span></div>
+        <div class="kv"><span class="k">ความสว่างลงผนัง (กฎ 1/r²)</span><span id="resLux" class="v">-</span></div>
+        <div class="kv"><span class="k">พิกเซลจอจริงหลังมุมเอียง</span><span id="resEff" class="v">-</span></div>
+        <div class="kv"><span class="k">สูตรภาพที่สั่งทำงานทันที</span><span id="resFormula" class="v">-</span></div>
+        <div class="kv"><span class="k">ตั้งเมนูเครื่อง 1-LCD Projector (ติดถาวรทุกแอป!)</span><span id="resHwMenu" class="v" style="color:#fde047">-</span></div>
+        <canvas id="autoCurveCanvas" class="graph" width="460" height="90"></canvas>
+        <div id="autoAdvice" class="noteBox">Zoom ต้องคงไว้ 100% เสมอเพื่อให้ผู้ใหญ่มองภาพรวมเต็มจอชัดทุกมุม</div>
+        <div class="row" style="margin-top:4px">
+          <button class="btn active" onclick="recalcAuto(true); openPanel('play'); showToast('ซิงก์สูตรระยะจริงเรียบร้อย!')">✅ ใช้ค่านี้กลับไปดูเลย</button>
+          <button class="btn" onclick="openCal(0)">📐 เปิดแผ่นเช็คเอียง/สี</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PANEL 3: 12-HOUR THERMAL ENDURANCE + ALL-SYSTEM SOVEREIGN SETUP + WI-FI -->
+<div id="panel_ram" class="overlayPanel">
+  <div class="wrap">
+    <div class="grid2">
+      <div class="card">
+        <div class="ctitle"><span>🛡️ เกาะทนร้อนมาราธอน 8–12 ชม./วัน (1-LCD Polarizer Law)</span><span id="upBadge" class="badge">COOL</span></div>
+        <div class="stats3">
+          <div class="stat"><div class="v" id="upClock">00:00:00</div><div class="l">เปิดต่อเนื่อง (เป้า 12 ชม.)</div></div>
+          <div class="stat"><div class="v" id="bwStat">0.0</div><div class="l">MPix/s (ปลอดภัย ≤ 65)</div></div>
+          <div class="stat"><div class="v" id="bSpk">-</div><div class="l">Max Spike (ms)</div></div>
+        </div>
+        <div class="kv"><span class="k">ฮาร์ดแวร์ที่ตรวจพบ</span><span id="hwSnap" class="v">-</span></div>
+        <div class="noteBox">
+          <b>🔥 กฎลับถนอมจอ 1-LCD ไม่ให้ไหม้จุดเหลือง (8–12 ชม./วัน):</b><br/>
+          1. <b>ล็อกค่าฮาร์ดแวร์ Allwinner DE2/DE3 (ติดถาวร 0% GPU ทุกแอป!):</b> ตั้งเมนูเครื่อง <b>Zoom = 100% (ห้ามซูม!)</b>, <b>Brightness 46–50 (หรือ Eco)</b>, <b>Contrast 48–52</b>, <b>Sharpness 12–16</b>, <b>Color = Warm</b><br/>
+          2. <b>ดึงแสงกลางช่วยลดความร้อนแผ่นจอ:</b> จอ 1-LCD ยิงไฟ LED เต็มตลอด การดึงแสงกลางช่วยให้แสงทะลุออกเลนส์แทนที่จะค้างร้อนในแผ่น Polarizer<br/>
+          3. <b>ปัดตะแกรงกรองฝุ่นทุก 2 สัปดาห์</b> (-15 ถึง -25°C!) และ <b>ปิด Bluetooth</b> หลังรับไฟล์เสร็จถ้าใช้ Wi-Fi 2.4GHz
+        </div>
+        <div class="warnBox">
+          <b>🛏️ กฎเหล็กเวลายิงขึ้นเพดาน 1 เมตร:</b><br/>
+          ห้ามวางกิมบอลหงายบนหมอน/ผ้าห่มเด็ดขาด! เช็คว่า <b>ช่องลมด้านหลังและใต้เครื่องโล่ง 100%</b> และกดปุ่ม <b>🛏️ เพดาน 1 ม.</b> เพื่อหรี่แสงเหลือ 74% กันแสบตาผู้ใหญ่!
+        </div>
+      </div>
+      <div class="card">
+        <div class="ctitle"><span>🍊 สูตรเรา 100% ได้ทุกระบบ (ไม่ต้องพึ่งแอปคนอื่น!)</span><span id="wifiBadge" class="badge">READY</span></div>
+        <div class="noteBox">
+          <b>ทำครั้งเดียว ให้คนแก่เปิดเครื่องปุ๊บกดดูได้เลย:</b><br/>
+          • <b>บนโปรเจคเตอร์ 1-LCD Projector / Android / Smart TV:</b> เปิดไฟล์นี้ในเบราว์เซอร์เครื่องแล้วกด <b>ตั้งเป็นหน้าแรก (Homepage)</b> หรือ <b>เพิ่มลงหน้าจอหลัก (Add to Home Screen)</b> → บันทึกช่องโปรดในหน้าแรกไว้ → เปิดมาจิ้มปุ่มใหญ่ดู YouTube / USB ติดสูตรสีแจ่มไม่แสบตาทันที!<br/>
+          • <b>บนคอม Windows / Mac / Linux:</b> ใช้คู่กับ <b>Craftsman Sovereign Cinema v2.3</b> (Extension + Rust Shell ของเราเอง) → เปิด YouTube / Netflix / YT Music ติดโหมด <code>🔭 ไกล 3–4 ม.</code> / <code>🛏️ เพดาน 1 ม.</code> + เสียง 6-Byte DSP อัตโนมัติ!
+        </div>
+        <div class="stats3">
+          <div class="stat"><div class="v" id="wAvg">-</div><div class="l">Wi-Fi Avg (ms)</div></div>
+          <div class="stat"><div class="v" id="wJit">-</div><div class="l">Wi-Fi Jitter (ms)</div></div>
+          <div class="stat"><div class="v" id="axisLvlStat">L0</div><div class="l">ระดับคุมร้อน AXIS</div></div>
+        </div>
+        <div class="row">
+          <button class="btn blue" onclick="runWifiTest()">📡 วัดท่อ Wi-Fi</button>
+          <button class="btn amber" onclick="run5sBench()">⚡ วัด Mini-Spike 5 วิ</button>
+          <button class="btn active" onclick="openPanel('idle')">🏠 กลับหน้าแรก</button>
+        </div>
+        <div id="diagMsg" style="font-size:13px;color:#94a3b8;min-height:20px">พร้อมตรวจท่อ Wi-Fi และอาการกระตุก</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PANEL 4: 5 ELDER-CLEAR & CORNER-TILT WALL CALIBRATION CARDS -->
+<div id="calWrap">
+  <canvas id="calCanvas" width="1280" height="720"></canvas>
+  <div id="calBar">
+    <button class="btn" onclick="stepCal(-1)">◀ ก่อนหน้า</button>
+    <button class="btn" onclick="stepCal(1)">ถัดไป ▶</button>
+    <button class="btn blue" onclick="fsEl(document.getElementById('calWrap'))">⛶ เต็มจอ</button>
+    <span id="calNote">1/5</span>
+    <button class="btn amber" onclick="closeCal()">✕ ปิด</button>
+  </div>
+</div>
+
+<video id="vid" playsinline style="display:none"></video>
+<canvas id="srcCanvas" width="1280" height="720" style="display:none"></canvas>
+
+<script>
+(() => {
+const VS = `
+attribute vec2 aPos;
+uniform vec2 uUvScale;
+uniform vec2 uHalfTexel;
+uniform vec2 uScroll;
+varying vec2 vUv;
+varying vec2 vSuv;
+varying vec2 vTapP;
+varying vec2 vTapM;
+void main() {
+  vUv = vec2(aPos.x * 0.5 + 0.5, 0.5 - aPos.y * 0.5);
+  vec2 s = (vUv - 0.5) * uUvScale + 0.5 + uScroll;
+  vSuv = s; vTapP = s + uHalfTexel; vTapM = s - uHalfTexel;
+  gl_Position = vec4(aPos, 0.0, 1.0);
+}`;
+
+const FS = `
+precision mediump float;
+#ifdef GL_FRAGMENT_PRECISION_HIGH
+#define HP highp
+#else
+#define HP mediump
+#endif
+
+uniform sampler2D uTex;
+uniform sampler2D uTexPrev;
+uniform float uCadenceAlpha;
+uniform float uHasPrev;
+uniform float uSharpen;
+uniform float uDeblock;
+uniform float uTiltSlope;
+uniform float uShadowLift;
+uniform float uMidLift;
+uniform float uContrast;
+uniform float uVibrance;
+uniform float uGlareCap;
+uniform float uPeakScale;
+uniform vec3 uWb;
+uniform float uMode;
+uniform float uWrapDemo;
+uniform float uUseBayer;
+uniform float uFramePhase;
+uniform vec2 uOutRes;
+uniform float uBlkNorm;
+uniform float uSpanNorm;
+varying vec2 vUv;
+varying vec2 vSuv;
+varying vec2 vTapP;
+varying vec2 vTapM;
+
+float ign(HP vec2 fc) {
+  HP vec2 k = vec2(0.06711056, 0.00583715);
+  HP float t = fract(dot(fc, k));
+  return fract(52.9829189 * t) - 0.5;
+}
+
+float bayer4(vec2 uv) {
+  vec2 c = floor(fract(uv * (uOutRes * 0.25)) * 4.0);
+  float x0 = mod(c.x, 2.0), x1 = floor(c.x * 0.5);
+  float y0 = mod(c.y, 2.0), y1 = floor(c.y * 0.5);
+  float idx = abs(x0 - y0) * 8.0 + y0 * 4.0 + abs(x1 - y1) * 2.0 + y1;
+  return (idx + 0.5) * (1.0 / 16.0) - 0.5;
+}
+
+void main() {
+  vec2 suv = uWrapDemo > 0.5 ? fract(vSuv) : vSuv;
+  if (uWrapDemo < 0.5 && (suv.x < 0.0 || suv.x > 1.0 || suv.y < 0.0 || suv.y > 1.0)) {
+    gl_FragColor = vec4(0.0, 0.0, 0.0, 1.0); return;
+  }
+  vec3 cRaw = texture2D(uTex, suv).rgb;
+
+  if (uMode > 1.5 && uMode < 2.5) { gl_FragColor = vec4(cRaw, 1.0); return; }
+  if (uMode > 0.5 && uMode < 1.5) {
+    if (abs(vUv.x - 0.5) < 0.0014) { gl_FragColor = vec4(0.0, 0.90, 1.0, 1.0); return; }
+    if (vUv.x < 0.5) { gl_FragColor = vec4(cRaw, 1.0); return; }
+  }
+
+  vec3 c = cRaw;
+  float mot = 0.0;
+  if (uHasPrev > 0.5 && uMode < 2.5) {
+    vec3 p = texture2D(uTexPrev, suv).rgb;
+    mot = abs(dot(cRaw - p, vec3(0.2126, 0.7152, 0.0722)));
+    if (uCadenceAlpha < 0.995) {
+      c = mix(p, cRaw, uCadenceAlpha);
+    }
+  }
+
+  vec3 rgb = c;
+  if (uMode < 2.5 && (uSharpen > 0.01 || uDeblock > 0.01)) {
+    vec2 tp = uWrapDemo > 0.5 ? fract(vTapP) : vTapP;
+    vec2 tm = uWrapDemo > 0.5 ? fract(vTapM) : vTapM;
+    vec3 blur = 0.5 * (texture2D(uTex, tp).rgb + texture2D(uTex, tm).rgb);
+    float luma = dot(c, vec3(0.2126, 0.7152, 0.0722));
+    float edge = dot(cRaw - blur, vec3(0.2126, 0.7152, 0.0722));
+    float ae = abs(edge);
+
+    float wStruct = smoothstep(0.008, 0.024, ae) * (1.0 - 0.65 * smoothstep(0.11, 0.22, ae));
+    float wGlare  = smoothstep(0.04, 0.14, luma) * (1.0 - smoothstep(0.78, 0.94, luma));
+    float wMot    = 1.0 - 0.65 * smoothstep(0.04, 0.15, mot);
+    float skin    = smoothstep(0.03, 0.12, c.r - c.g) * smoothstep(0.02, 0.10, c.g - c.b) * (1.0 - smoothstep(0.32, 0.55, c.r - c.b));
+    float wSkin   = 1.0 - 0.22 * skin;
+
+    float db = (1.0 - smoothstep(0.006, 0.014, ae)) * uDeblock;
+    vec3 baseRgb = mix(c, blur, db);
+
+    float tiltBoost = clamp(1.0 + uTiltSlope * (vUv.x - 0.5) * 0.90, 0.55, 1.45);
+    float dy = clamp(edge * (uSharpen * 2.10) * (wStruct * wGlare * wMot * wSkin) * tiltBoost * uCadenceAlpha, -0.048, 0.048);
+    rgb = clamp(baseRgb + vec3(dy), 0.0, 1.0);
+  }
+
+  rgb = clamp(rgb * uWb, 0.0, 1.0);
+  vec3 inv = 1.0 - rgb;
+  rgb = clamp(rgb + (uShadowLift * 4.5) * rgb * inv * inv * inv + (uMidLift * 2.2) * rgb * inv * inv, 0.0, 1.0);
+  vec3 sc = rgb * rgb * (3.0 - 2.0 * rgb);
+  rgb = mix(rgb, sc, uContrast);
+
+  if (uVibrance > 0.005) {
+    float lv = dot(rgb, vec3(0.2126, 0.7152, 0.0722));
+    float mx = max(rgb.r, max(rgb.g, rgb.b));
+    float mn = min(rgb.r, min(rgb.g, rgb.b));
+    float sat = mx - mn;
+    float skin2 = smoothstep(0.03, 0.12, rgb.r - rgb.g) * smoothstep(0.02, 0.10, rgb.g - rgb.b) * (1.0 - smoothstep(0.32, 0.55, rgb.r - rgb.b));
+    float vibW = uVibrance * (1.0 - sat) * (1.0 - 0.65 * skin2) * smoothstep(0.04, 0.14, lv) * (1.0 - smoothstep(0.76, 0.96, lv));
+    rgb = clamp(mix(vec3(lv), rgb, 1.0 + vibW), 0.0, 1.0);
+  }
+
+  vec3 hi = max(rgb - vec3(0.74), vec3(0.0));
+  rgb = clamp((rgb - hi * hi * uGlareCap) * uPeakScale, 0.0, 1.0);
+
+  vec3 activeMask = step(vec3(0.003), rgb);
+  rgb = mix(vec3(0.0), clamp(vec3(uBlkNorm) + rgb * uSpanNorm, 0.0, 1.0), activeMask);
+
+  HP vec2 phaseOff = vec2(uFramePhase * 5.588238, uFramePhase * 3.141592);
+  float d = uUseBayer > 0.5 ? bayer4(vUv) : ign(gl_FragCoord.xy + phaseOff);
+  rgb = floor(clamp(rgb * 63.0 + d + 0.5, 0.0, 63.0)) * (1.0 / 63.0);
+  gl_FragColor = vec4(rgb, 1.0);
+}`;
+
+const PRESETS = {
+  far:   { sharp: 0.62, deblock: 0.18, lift: 0.045, midLift: 0.14, cont: 0.14, vib: 0.28, glare: 0.45, peak: 1.00, warm: 0.045, tilt: 0.00, fpsMode: 'cool30', mode: 0 },
+  tilt:  { sharp: 0.68, deblock: 0.16, lift: 0.045, midLift: 0.14, cont: 0.14, vib: 0.28, glare: 0.45, peak: 1.00, warm: 0.045, tilt: 0.75, fpsMode: 'cool30', mode: 0 },
+  ceil:  { sharp: 0.42, deblock: 0.10, lift: 0.025, midLift: 0.04, cont: 0.08, vib: 0.18, glare: 0.70, peak: 0.78, warm: 0.075, tilt: 0.00, fpsMode: 'cool30', mode: 0 },
+  eco12: { sharp: 0.50, deblock: 0.14, lift: 0.045, midLift: 0.14, cont: 0.12, vib: 0.26, glare: 0.50, peak: 0.96, warm: 0.050, tilt: 0.00, fpsMode: 'cool30', mode: 3 }
+};
+
+// Pure Hardware-Composited Zero-Copy Filters for Live YouTube IFrame (0% CPU readback!)
+const YT_FILTERS = {
+  far:   'brightness(1.07) contrast(1.09) saturate(1.22) sepia(0.06)',
+  tilt:  'brightness(1.08) contrast(1.11) saturate(1.22) sepia(0.06)',
+  ceil:  'brightness(0.76) contrast(1.03) saturate(1.10) sepia(0.14)',
+  eco12: 'brightness(1.04) contrast(1.06) saturate(1.18) sepia(0.05)',
+  raw:   'none'
+};
+
+const glCanvas = document.getElementById('glCanvas');
+const gl = glCanvas.getContext('webgl', {
+  antialias: false, alpha: false, depth: false, stencil: false,
+  preserveDrawingBuffer: false, powerPreference: 'low-power'
+});
+const axisBox = document.getElementById('axisBox');
+const axisLine = document.getElementById('axisLine');
+const subLine = document.getElementById('subLine');
+const vid = document.getElementById('vid');
+const srcCanvas = document.getElementById('srcCanvas');
+const ctx = srcCanvas.getContext('2d');
+const seekWrap = document.getElementById('seekWrap');
+const seekBar = document.getElementById('seekBar');
+const timeTxt = document.getElementById('timeTxt');
+const btnPlay = document.getElementById('btnPlay');
+const toastEl = document.getElementById('toast');
+const ytStage = document.getElementById('ytStage');
+const ytFrameWrap = document.getElementById('ytFrameWrap');
+const ytFrame = document.getElementById('ytFrame');
+const ytTopBar = document.getElementById('ytTopBar');
+const ytFloatToggle = document.getElementById('ytFloatToggle');
+
+let state = {
+  axisOn: true, fpsMode: 'cool30', mode: 0, preset: 'far',
+  sharp: 0.62, deblock: 0.18, lift: 0.045, midLift: 0.14, cont: 0.14,
+  vib: 0.28, glare: 0.45, peak: 1.00, warm: 0.045, tilt: 0.00,
+  useBayer: 1, blk: 2, wht: 61, lastYtEmbed: ''
+};
+try {
+  const sv = JSON.parse(localStorage.getItem('craftsman_marathon_34m_v2') || 'null');
+  if (sv) state = Object.assign(state, sv);
+} catch (_) {}
+function saveState() { try { localStorage.setItem('craftsman_marathon_34m_v2', JSON.stringify(state)); } catch (_) {} }
+
+// ---- SOVEREIGN ELDER FAVORITE CHANNELS (100% localStorage, pure DOM API!) ----
+const FAV_KEY = 'craftsman_marathon_favs_v1';
+let favs = [];
+try {
+  const sf = JSON.parse(localStorage.getItem(FAV_KEY) || 'null');
+  if (Array.isArray(sf)) favs = sf;
+} catch (_) {}
+function saveFavs() { try { localStorage.setItem(FAV_KEY, JSON.stringify(favs)); } catch (_) {} }
+
+function parseYouTubeEmbed(raw) {
+  const s = (raw || '').trim();
+  if (!s) return null;
+  if (/^[A-Za-z0-9_-]{11}$/.test(s)) {
+    return `https://www.youtube-nocookie.com/embed/${s}?autoplay=1&rel=0&modestbranding=1`;
+  }
+  try {
+    const u = new URL(s.startsWith('http') ? s : ('https://' + s));
+    const list = u.searchParams.get('list');
+    const v = u.searchParams.get('v');
+    if (v && /^[A-Za-z0-9_-]{11}$/.test(v)) {
+      const q = list ? `&list=${encodeURIComponent(list)}` : '';
+      return `https://www.youtube-nocookie.com/embed/${v}?autoplay=1&rel=0&modestbranding=1${q}`;
+    }
+    if (list && !v) {
+      return `https://www.youtube-nocookie.com/embed/videoseries?list=${encodeURIComponent(list)}&autoplay=1&rel=0`;
+    }
+    const parts = u.pathname.split('/').filter(Boolean);
+    if (u.hostname.includes('youtu.be') && parts[0]) {
+      return `https://www.youtube-nocookie.com/embed/${encodeURIComponent(parts[0])}?autoplay=1&rel=0&modestbranding=1`;
+    }
+    if ((parts[0] === 'shorts' || parts[0] === 'live' || parts[0] === 'embed') && parts[1]) {
+      return `https://www.youtube-nocookie.com/embed/${encodeURIComponent(parts[1])}?autoplay=1&rel=0&modestbranding=1`;
+    }
+    if (parts[0] === 'channel' && parts[1]) {
+      return `https://www.youtube.com/embed/live_stream?channel=${encodeURIComponent(parts[1])}&autoplay=1`;
+    }
+  } catch (_) {}
+  return null;
+}
+
+function renderFavs() {
+  const grid = document.getElementById('favGrid');
+  grid.replaceChildren();
+  if (!favs.length) {
+    const hint = document.createElement('span');
+    hint.style.cssText = 'font-size:13px;color:#94a3b8';
+    hint.textContent = 'วางลิงก์ YouTube ด้านล่างแล้วกด "➕ บันทึกเป็นปุ่มใหญ่" เพื่อให้ผู้ใหญ่กดดูได้ในคลิกเดียว!';
+    grid.appendChild(hint);
+    return;
+  }
+  favs.forEach((item, idx) => {
+    const wrap = document.createElement('div');
+    wrap.className = 'favTile';
+    const lbl = document.createElement('span');
+    lbl.textContent = '▶ ' + item.name;
+    lbl.onclick = () => launchYtEmbed(item.embed, item.name);
+    const del = document.createElement('button');
+    del.className = 'favDel';
+    del.textContent = '✕';
+    del.title = 'ลบช่องนี้';
+    del.onclick = (ev) => {
+      ev.stopPropagation();
+      favs.splice(idx, 1); saveFavs(); renderFavs();
+    };
+    wrap.appendChild(lbl);
+    wrap.appendChild(del);
+    wrap.onclick = () => launchYtEmbed(item.embed, item.name);
+    grid.appendChild(wrap);
+  });
+}
+
+let ytBarHidden = false;
+function applyYtFilter(presetKey) {
+  const k = YT_FILTERS[presetKey] ? presetKey : 'far';
+  ytFrameWrap.style.filter = YT_FILTERS[k];
+  ['far','tilt','ceil','eco12','raw'].forEach(p => {
+    const b = document.getElementById('yt_' + p);
+    if (b) b.classList.toggle('amber', p === k);
+  });
+}
+window.setYtPreset = function(k) {
+  if (PRESETS[k]) applyPreset(k);
+  applyYtFilter(k);
+  if (k === 'ceil') showToast('🛏️ เพดาน 1 ม.: หรี่แสง YouTube 74% • อย่าให้ผ้าบังช่องลมหลังเครื่อง!');
+  else if (k === 'raw') showToast('ภาพ YouTube เดิม (ปิดสูตรชั่วคราว)');
+  else showToast('YouTube สูตรเรา: ' + k.toUpperCase());
+};
+window.toggleYtBar = function() {
+  ytBarHidden = !ytBarHidden;
+  ytTopBar.classList.toggle('compact', ytBarHidden);
+  ytFloatToggle.classList.toggle('show', activePanel === 'yt' && ytBarHidden);
+};
+function launchYtEmbed(embedUrl, title) {
+  vid.pause();
+  state.lastYtEmbed = embedUrl; saveState();
+  openPanel('yt');
+  ytFrame.src = embedUrl;
+  applyYtFilter(YT_FILTERS[state.preset] ? state.preset : 'far');
+  ytBarHidden = false;
+  ytTopBar.classList.remove('compact');
+  ytFloatToggle.classList.remove('show');
+  showToast('▶ เล่น YouTube สูตรเรา: ' + (title || state.preset.toUpperCase()));
+}
+window.openYtPortal = function() {
+  if (state.lastYtEmbed) {
+    launchYtEmbed(state.lastYtEmbed, 'ช่องล่าสุด');
+  } else if (favs.length) {
+    launchYtEmbed(favs[0].embed, favs[0].name);
+  } else {
+    openPanel('yt');
+    applyYtFilter(YT_FILTERS[state.preset] ? state.preset : 'far');
+    showToast('วางลิงก์ YouTube ด้านบนแล้วกด ▶ เล่น ได้เลย!');
+  }
+};
+window.closeYtHome = function() {
+  ytFrame.src = 'about:blank';
+  ytFloatToggle.classList.remove('show');
+  openPanel('idle');
+};
+window.playYtFromInput = function(inputId) {
+  const raw = document.getElementById(inputId).value;
+  const emb = parseYouTubeEmbed(raw);
+  if (!emb) { showToast('ลิงก์ไม่ถูกต้อง — วางลิงก์ YouTube หรือรหัส 11 ตัวอักษรครับ'); return; }
+  launchYtEmbed(emb, 'YouTube');
+};
+window.addFavChannel = function() {
+  const raw = document.getElementById('homeYtUrl').value;
+  const emb = parseYouTubeEmbed(raw);
+  if (!emb) { showToast('กรุณาวางลิงก์ YouTube คลิป/ไลฟ์/Playlist ก่อนครับ'); return; }
+  const nm = (document.getElementById('homeYtName').value || '').trim() || ('ช่องโปรด #' + (favs.length + 1));
+  favs.push({ name: nm.slice(0, 26), embed: emb });
+  saveFavs(); renderFavs();
+  document.getElementById('homeYtName').value = '';
+  document.getElementById('homeYtUrl').value = '';
+  showToast('บันทึกปุ่ม "' + nm + '" เรียบร้อย! กดดูได้เลย');
+};
+
+let toastT = null;
+function showToast(m) {
+  toastEl.textContent = m; toastEl.classList.add('show');
+  clearTimeout(toastT); toastT = setTimeout(() => toastEl.classList.remove('show'), 2600);
+}
+
+let activePanel = 'idle';
+function setUiVisible(vis) {
+  ['hud', 'topNav', 'axisBox'].forEach(id => document.getElementById(id).classList.toggle('hidden', !vis));
+}
+window.hideAllUi = () => { setUiVisible(false); clearTimeout(hudTimer); };
+
+window.openPanel = function(p) {
+  activePanel = p;
+  document.getElementById('cleanLaunch').classList.toggle('gone', p !== 'idle');
+  ytStage.classList.toggle('open', p === 'yt');
+  if (p !== 'yt') ytFloatToggle.classList.remove('show');
+  document.getElementById('panel_auto').classList.toggle('open', p === 'auto');
+  document.getElementById('panel_ram').classList.toggle('open', p === 'ram');
+  document.getElementById('calWrap').style.display = (p === 'cal') ? 'flex' : 'none';
+  ['play','auto','cal','ram'].forEach(k => {
+    const el = document.getElementById('nav_' + k);
+    if (el) el.classList.toggle('active', k === p);
+  });
+  if (p === 'auto' || p === 'ram') {
+    document.getElementById('topNav').classList.remove('hidden');
+    document.getElementById('hud').classList.add('hidden');
+    document.getElementById('axisBox').classList.add('hidden');
+    if (p === 'auto') recalcAuto(false);
+  } else if (p === 'cal' || p === 'yt' || p === 'idle') {
+    setUiVisible(false);
+  } else if (p === 'play') {
+    setUiVisible(false);
+    needsRedraw = true;
+  }
+};
+
+window.pickLaunchScene = function(name) {
+  applyPreset(name);
+  ['far','tilt','ceil','eco12'].forEach(k => {
+    const el = document.getElementById('ls_' + k);
+    if (el) el.classList.toggle('picked', k === name);
+  });
+};
+
+window.enterDemoClean = function() {
+  startDemo();
+  openPanel('play');
+  showHud(true);
+};
+
+let hudTimer = null;
+function showHud(autoHide) {
+  setUiVisible(true);
+  clearTimeout(hudTimer);
+  if (autoHide && activePanel === 'play') {
+    hudTimer = setTimeout(() => setUiVisible(false), 4200);
+  }
+}
+window.toggleHud = () => {
+  if (activePanel === 'yt') { toggleYtBar(); return; }
+  if (activePanel === 'idle') { openPanel('auto'); return; }
+  const isHid = document.getElementById('hud').classList.contains('hidden');
+  if (isHid) showHud(true); else hideAllUi();
+};
+window.onStageClick = () => {
+  if (activePanel !== 'play') return;
+  const isHid = document.getElementById('hud').classList.contains('hidden');
+  if (isHid) showHud(true); else hideAllUi();
+};
+window.fsEl = (el) => {
+  if (!document.fullscreenElement) (el.requestFullscreen || el.webkitRequestFullscreen || (() => {})).call(el);
+  else (document.exitFullscreen || document.webkitExitFullscreen || (() => {})).call(document);
+};
+window.goFullscreen = () => fsEl(document.documentElement);
+
+function fmtTime(sec) {
+  if (!isFinite(sec) || sec < 0) return '00:00';
+  const s = Math.floor(sec), m = Math.floor(s / 60), h = Math.floor(m / 60);
+  const pad = n => String(n).padStart(2, '0');
+  return h > 0 ? `${h}:${pad(m%60)}:${pad(s%60)}` : `${pad(m)}:${pad(s%60)}`;
+}
+
+const bootMs = Date.now();
+setInterval(() => {
+  if (activePanel !== 'ram') return;
+  const sec = Math.floor((Date.now() - bootMs) / 1000);
+  const h = String(Math.floor(sec / 3600)).padStart(2, '0');
+  const m = String(Math.floor((sec % 3600) / 60)).padStart(2, '0');
+  const s = String(sec % 60).padStart(2, '0');
+  const upEl = document.getElementById('upClock');
+  if (upEl) upEl.textContent = `${h}:${m}:${s}`;
+  const upBadge = document.getElementById('upBadge');
+  if (upBadge) {
+    const hrs = sec / 3600;
+    if (hrs >= 8) { upBadge.textContent = 'MARATHON 8h+ (เช็คช่องลม)'; upBadge.className = 'badge warn'; }
+    else { upBadge.textContent = `COOL RUN (${hrs.toFixed(1)} ชม.)`; upBadge.className = 'badge'; }
+  }
+}, 1000);
+
+function drawDemo720() {
+  const w = 1280, h = 720; srcCanvas.width = w; srcCanvas.height = h;
+  const sky = ctx.createLinearGradient(0, 0, 0, h * 0.58);
+  sky.addColorStop(0, '#3a5578'); sky.addColorStop(1, '#7a9ab8');
+  ctx.fillStyle = sky; ctx.fillRect(0, 0, w, h * 0.58);
+  const grass = ctx.createLinearGradient(0, h * 0.55, 0, h);
+  grass.addColorStop(0, '#3e5e3d'); grass.addColorStop(1, '#1d2e1e');
+  ctx.fillStyle = grass; ctx.fillRect(0, h * 0.55, w, h * 0.45);
+  [210, 640, 1070].forEach((cx, idx) => {
+    ctx.strokeStyle = '#d4dde6'; ctx.lineWidth = 2.5;
+    for (let r = 18; r <= 96; r += 13) { ctx.beginPath(); ctx.arc(cx, 250, r, 0, Math.PI * 2); ctx.stroke(); }
+    ctx.fillStyle = '#c89b7e'; ctx.fillRect(cx - 115, 385, 72, 42);
+    ctx.fillStyle = '#b85c4a'; ctx.fillRect(cx - 36, 385, 72, 42);
+    ctx.fillStyle = '#e8eef5'; ctx.fillRect(cx + 43, 385, 72, 42);
+    ctx.fillStyle = '#f1f5f9'; ctx.font = 'bold 26px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText(idx === 0 ? 'ขอบซ้ายชัด' : (idx === 1 ? 'กลางจอชัด 100%' : 'ขอบขวาชัด'), cx, 468);
+  });
+  ctx.fillStyle = 'rgba(0,0,0,0.68)'; ctx.fillRect(110, 540, 1060, 118);
+  ctx.fillStyle = '#f8fafc'; ctx.font = 'bold 34px sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText('ชัดเต็มจอไม่ต้องซูม • สีแจ่มเป็นธรรมชาติ • สบายตาไม่แสบตา', 640, 594);
+  ctx.fillStyle = '#fde047'; ctx.font = 'bold 24px sans-serif';
+  ctx.fillText('กดปุ่ม เทียบ ซ้าย/ขวา เพื่อดูความต่างระยะไกล 3–4 เมตร และโหมดเพดาน 1 เมตร', 640, 636);
+  ctx.textAlign = 'left';
+}
+
+function drawAudio720(title) {
+  srcCanvas.width = 1280; srcCanvas.height = 720;
+  ctx.fillStyle = '#090b10'; ctx.fillRect(0, 0, 1280, 720);
+  ctx.fillStyle = '#38bdf8'; ctx.font = 'bold 36px sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText('🎧 โหมดฟังเพลงประหยัดร้อน (0% GPU IDLE)', 640, 315);
+  ctx.fillStyle = '#e2e8f0'; ctx.font = '26px sans-serif';
+  ctx.fillText(title.slice(0, 52), 640, 378);
+  ctx.fillStyle = '#94a3b8'; ctx.font = '18px sans-serif';
+  ctx.fillText('แนะนำ: ถ้าฟังเพลงอย่างเดียว ใช้โหมดปิดหน้าจอ/Bluetooth Speaker ของเครื่องเพื่อพักหลอด LED', 640, 440);
+  ctx.textAlign = 'left';
+}
+
+let sourceType = 'demo', playlist = [], trackIdx = 0, activeUrl = null, loadedImg = null;
+let needsUpload = true, needsRedraw = true;
+let srcW = 1280, srcH = 720;
+const outW = 1280, outH = 720;
+
+let vidFrameReady = false, lastVidTime = -1, lastMediaTime = -1;
+let srcPeriodMs = 41.67, vsyncMs = 16.67;
+let lastArrivalMs = 0, cadenceAlpha = 1.0, pendingResolve = false, hasPrevFrame = false;
+let framePhase = 0;
+
+let useRVFC = typeof HTMLVideoElement !== 'undefined' && 'requestVideoFrameCallback' in HTMLVideoElement.prototype;
+function armRVFC() {
+  if (!useRVFC) return;
+  vid.requestVideoFrameCallback((now, meta) => {
+    vidFrameReady = true;
+    if (meta && typeof meta.mediaTime === 'number') {
+      if (lastMediaTime >= 0) {
+        const mdt = (meta.mediaTime - lastMediaTime) * 1000.0;
+        if (mdt >= 12.0 && mdt <= 60.0) srcPeriodMs = srcPeriodMs * 0.82 + mdt * 0.18;
+      }
+      lastMediaTime = meta.mediaTime;
+    }
+    if (sourceType === 'video') armRVFC();
+  });
+}
+
+let axisLevel = 0, axisCleanSecs = 0;
+let gpuDraws = 0, rafTicks = 0, spikes = 0, lastRaf = 0, lastDraw = 0, lastSec = performance.now();
+let drawFps = 0, rafFps = 60, maxDt = 0;
+
+renderFavs();
+
+if (!gl) {
+  axisLine.textContent = 'WebGL unavailable';
+} else {
+  const maxTex = gl.getParameter(gl.MAX_TEXTURE_SIZE) || 4096;
+  const dbg = gl.getExtension('WEBGL_debug_renderer_info');
+  const gpuName = dbg ? gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER);
+  const dpr0 = window.devicePixelRatio || 1;
+  document.getElementById('hwSnap').textContent = `${gpuName} | ${screen.width}×${screen.height}@${dpr0.toFixed(1)}x | MAX ${maxTex}`;
+
+  function compile(t, s) {
+    const sh = gl.createShader(t); gl.shaderSource(sh, s); gl.compileShader(sh);
+    if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(sh));
+    return sh;
+  }
+  const prog = gl.createProgram();
+  gl.attachShader(prog, compile(gl.VERTEX_SHADER, VS));
+  gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, FS));
+  gl.linkProgram(prog); gl.useProgram(prog);
+
+  const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, 1,1]), gl.STATIC_DRAW);
+  const lp = gl.getAttribLocation(prog, 'aPos');
+  gl.enableVertexAttribArray(lp); gl.vertexAttribPointer(lp, 2, gl.FLOAT, false, 0, 0);
+
+  function mkTex() {
+    const t = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, t);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([0, 0, 0, 255]));
+    return t;
+  }
+  const texRing = [mkTex(), mkTex()];
+  let currSlot = 0;
+
+  const U = n => gl.getUniformLocation(prog, n);
+  const uTex = U('uTex'), uTexPrev = U('uTexPrev');
+  const uCadenceAlpha = U('uCadenceAlpha'), uHasPrev = U('uHasPrev');
+  const uUvScale = U('uUvScale'), uHalfTexel = U('uHalfTexel'), uScroll = U('uScroll');
+  const uSharpen = U('uSharpen'), uDeblock = U('uDeblock'), uTiltSlope = U('uTiltSlope');
+  const uShadowLift = U('uShadowLift'), uMidLift = U('uMidLift'), uContrast = U('uContrast');
+  const uVibrance = U('uVibrance'), uGlareCap = U('uGlareCap'), uPeakScale = U('uPeakScale');
+  const uWb = U('uWb'), uMode = U('uMode'), uWrapDemo = U('uWrapDemo');
+  const uUseBayer = U('uUseBayer'), uFramePhase = U('uFramePhase'), uOutRes = U('uOutRes');
+  const uBlkNorm = U('uBlkNorm'), uSpanNorm = U('uSpanNorm');
+  gl.uniform1i(uTex, 0);
+  gl.uniform1i(uTexPrev, 1);
+
+  drawDemo720();
+
+  function effMode() {
+    if (!state.axisOn || state.mode === 1 || state.mode === 2) return state.mode;
+    if (axisLevel >= 3) return 2;
+    if (axisLevel >= 2) return 3;
+    return state.mode;
+  }
+
+  function drawGL(scrollX) {
+    const oa = outW / outH, sa = (srcW > 0 && srcH > 0) ? (srcW / srcH) : oa;
+    let sx = 1.0, sy = 1.0;
+    if (sa > oa) sy = sa / oa; else if (sa < oa) sx = oa / sa;
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, texRing[currSlot]);
+    gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, texRing[1 - currSlot]);
+    gl.viewport(0, 0, outW, outH);
+    gl.uniform2f(uUvScale, sx, sy);
+    gl.uniform2f(uHalfTexel, 0.5 * sx / outW, 0.5 * sy / outH);
+    gl.uniform2f(uScroll, scrollX, 0.0);
+    gl.uniform1f(uCadenceAlpha, cadenceAlpha);
+    gl.uniform1f(uHasPrev, (hasPrevFrame && sourceType === 'video' && effMode() < 2.5) ? 1.0 : 0.0);
+    gl.uniform1f(uSharpen, state.sharp);
+    gl.uniform1f(uDeblock, state.deblock);
+    gl.uniform1f(uTiltSlope, state.tilt);
+    gl.uniform1f(uShadowLift, state.lift);
+    gl.uniform1f(uMidLift, state.midLift);
+    gl.uniform1f(uContrast, state.cont);
+    gl.uniform1f(uVibrance, state.vib);
+    gl.uniform1f(uGlareCap, state.glare);
+    gl.uniform1f(uPeakScale, state.peak);
+    gl.uniform3f(uWb, 1.0 + state.warm * 0.45, 1.0, 1.0 - state.warm * 0.92);
+    gl.uniform1f(uMode, effMode());
+    gl.uniform1f(uWrapDemo, sourceType === 'demo' ? 1.0 : 0.0);
+    gl.uniform1f(uUseBayer, sourceType === 'video' ? 0.0 : state.useBayer);
+    gl.uniform1f(uFramePhase, framePhase);
+    gl.uniform2f(uOutRes, outW, outH);
+    gl.uniform1f(uBlkNorm, state.blk / 63.0);
+    gl.uniform1f(uSpanNorm, Math.max(16, state.wht - state.blk) / 63.0);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  }
+
+  function axisTick1s() {
+    if (activePanel !== 'play') return;
+    const mpix = (outW * outH * drawFps) / 1e6;
+    const bwEl = document.getElementById('bwStat');
+    if (bwEl) bwEl.textContent = mpix.toFixed(1);
+    const alEl = document.getElementById('axisLvlStat');
+    if (alEl) alEl.textContent = 'L' + axisLevel;
+
+    const hot = (spikes >= 3 && maxDt >= 26.0) || (mpix > 48.0 && maxDt >= 23.0);
+    if (state.axisOn && (sourceType === 'video' || sourceType === 'demo')) {
+      if (hot) {
+        axisCleanSecs = 0;
+        if (axisLevel < 3) axisLevel++;
+      } else if (spikes === 0 && mpix <= 38.0) {
+        axisCleanSecs++;
+        if (axisLevel > 0 && axisCleanSecs >= 20) { axisLevel--; axisCleanSecs = 0; }
+      }
+    }
+    const saved = rafFps > 0 ? Math.max(0, Math.round((1 - drawFps / rafFps) * 100)) : 0;
+    const mName = ['ชัดเต็มจอ', 'เทียบ A/B', 'ภาพเดิม', 'เย็นพิเศษ'][effMode()] || 'ชัดเต็มจอ';
+    const srcHz = Math.round(1000 / Math.max(15, srcPeriodMs));
+    if (sourceType === 'image' || sourceType === 'audio') {
+      axisBox.className = ''; axisLine.textContent = `MARATHON L${axisLevel} | 0% GPU IDLE | 720p`;
+    } else {
+      axisBox.className = (mpix <= 38 && spikes < 2) ? '' : (mpix <= 58 ? 'warm' : 'hot');
+      const sv = (sourceType === 'video' && saved >= 15) ? ` | -${saved}% ร้อน` : '';
+      axisLine.textContent = `MARATHON L${axisLevel} (${mName}) | ${drawFps} FPS (src~${srcHz}p) | ${mpix.toFixed(1)} MPix/s${sv}`;
+    }
+    const tiltTxt = Math.abs(state.tilt) < 0.05 ? 'ตรง 0°' : (state.tilt > 0 ? `ขวาไกล +${Math.round(state.tilt*100)}%` : `ซ้ายไกล ${Math.round(state.tilt*100)}%`);
+    subLine.textContent = `${state.preset.toUpperCase()} | สี+${Math.round(state.vib*100)}% | เพดาน ${Math.round(state.peak*100)}% | ${tiltTxt}`;
+  }
+
+  function render(now) {
+    if (activePanel === 'play') {
+      rafTicks++;
+      if (lastRaf > 0) {
+        const dt = now - lastRaf;
+        if (dt > 5 && dt < 45) vsyncMs = vsyncMs * 0.92 + dt * 0.08;
+        if (dt > 0 && dt < 250) { if (dt > maxDt) maxDt = dt; if (dt > 25.0) spikes++; }
+      }
+      lastRaf = now;
+
+      const cap30 = (state.fpsMode === 'cool30') || (state.axisOn && axisLevel >= 1);
+
+      if (sourceType === 'demo') {
+        if (needsUpload) {
+          gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, texRing[currSlot]);
+          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, srcCanvas);
+          srcW = 1280; srcH = 720; needsUpload = false; hasPrevFrame = false; cadenceAlpha = 1.0;
+        }
+        if (needsRedraw || (now - lastDraw) >= 40.0) {
+          framePhase = (framePhase + 1) % 64;
+          drawGL(0.0); lastDraw = now; gpuDraws++; needsRedraw = false;
+        }
+      } else if (sourceType === 'video') {
+        if (vid.readyState >= 2) {
+          const fresh = useRVFC ? vidFrameReady : (vid.currentTime !== lastVidTime);
+          if (fresh && (!cap30 || (now - lastDraw) >= 31.5 || srcPeriodMs >= 32.0)) {
+            vidFrameReady = false;
+            if (!useRVFC && lastVidTime >= 0) {
+              const mdt = (vid.currentTime - lastVidTime) * 1000.0;
+              if (mdt >= 12.0 && mdt <= 60.0) srcPeriodMs = srcPeriodMs * 0.82 + mdt * 0.18;
+            }
+            lastVidTime = vid.currentTime;
+            const holdMs = lastArrivalMs > 0 ? (now - lastArrivalMs) : srcPeriodMs;
+            const holdTicks = holdMs / Math.max(8.0, vsyncMs);
+            lastArrivalMs = now;
+
+            currSlot = 1 - currSlot;
+            gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, texRing[currSlot]);
+            gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, vid);
+            srcW = vid.videoWidth || 1280; srcH = vid.videoHeight || 720;
+            framePhase = (framePhase + 1) % 64;
+
+            pendingResolve = false;
+            if (state.fpsMode === 'film' && !cap30 && hasPrevFrame && !vid.paused) {
+              if (srcPeriodMs >= 37.5 && holdTicks <= 2.35) {
+                cadenceAlpha = 0.50; pendingResolve = true;
+              } else if (srcPeriodMs >= 29.0 && srcPeriodMs < 37.5 && holdTicks <= 1.35) {
+                cadenceAlpha = 0.52; pendingResolve = true;
+              } else {
+                cadenceAlpha = 1.0;
+              }
+            } else {
+              cadenceAlpha = 1.0;
+            }
+            drawGL(0.0); hasPrevFrame = true; lastDraw = now; gpuDraws++; needsRedraw = false;
+          } else if (pendingResolve && !vid.paused) {
+            pendingResolve = false; cadenceAlpha = 1.0;
+            drawGL(0.0); lastDraw = now; gpuDraws++; needsRedraw = false;
+          } else if (needsRedraw) {
+            cadenceAlpha = 1.0; drawGL(0.0); needsRedraw = false;
+          }
+        }
+        if (isFinite(vid.duration) && vid.duration > 0) {
+          seekBar.value = Math.round((vid.currentTime / vid.duration) * 1000);
+          timeTxt.textContent = `${fmtTime(vid.currentTime)} / ${fmtTime(vid.duration)}`;
+        }
+      } else if (needsRedraw || needsUpload) {
+        if (needsUpload) {
+          gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, texRing[currSlot]);
+          if (sourceType === 'image' && loadedImg) {
+            gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, loadedImg);
+            srcW = loadedImg.naturalWidth || 1280; srcH = loadedImg.naturalHeight || 720;
+          } else {
+            gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, srcCanvas);
+            srcW = 1280; srcH = 720;
+          }
+          needsUpload = false; hasPrevFrame = false; cadenceAlpha = 1.0;
+        }
+        drawGL(0.0); needsRedraw = false;
+      }
+
+      if (now - lastSec >= 1000) {
+        const s = (now - lastSec) / 1000;
+        drawFps = Math.round(gpuDraws / s); rafFps = Math.round(rafTicks / s);
+        axisTick1s();
+        gpuDraws = 0; rafTicks = 0; spikes = 0; maxDt = 0; lastSec = now;
+      }
+    } else {
+      lastRaf = 0;
+    }
+    requestAnimationFrame(render);
+  }
+
+  function syncUI() {
+    document.getElementById('btnAxis').textContent = state.axisOn ? '🛡️ อึด12ชม: ON' : '🛡️ อึด12ชม: OFF';
+    document.getElementById('btnAxis').classList.toggle('active', state.axisOn);
+    ['cool30','film','sync'].forEach(f => {
+      const el = document.getElementById('f_' + f);
+      if (el) el.classList.toggle('active', state.fpsMode === f);
+    });
+    [0,1,2,3].forEach(m => document.getElementById('m' + m).classList.toggle('active', state.mode === m));
+    ['far','tilt','ceil','eco12'].forEach(p => {
+      const el = document.getElementById('p_' + p);
+      if (el) el.classList.toggle('amber', state.preset === p);
+      const lEl = document.getElementById('ls_' + p);
+      if (lEl) lEl.classList.toggle('picked', state.preset === p);
+    });
+    document.getElementById('t_left').classList.toggle('active', state.tilt < -0.2);
+    document.getElementById('t_mid').classList.toggle('active', Math.abs(state.tilt) <= 0.2);
+    document.getElementById('t_right').classList.toggle('active', state.tilt > 0.2);
+    document.getElementById('splitLabels').style.display = (state.mode === 1) ? 'flex' : 'none';
+    [
+      ['sSharp','vSharp','sharp',2], ['sVib','vVib','vib',2], ['sMid','vMid','midLift',2],
+      ['sGlare','vGlare','glare',2], ['sPeak','vPeak','peak',2], ['sWarm','vWarm','warm',3], ['sTilt','vTilt','tilt',2]
+    ].forEach(([id, vidId, k, d]) => {
+      document.getElementById(id).value = state[k];
+      document.getElementById(vidId).textContent = Number(state[k]).toFixed(d);
+    });
+  }
+
+  window.toggleAxis = () => { state.axisOn = !state.axisOn; axisLevel = 0; syncUI(); saveState(); };
+  window.setFpsMode = (f) => { state.fpsMode = f; axisLevel = 0; pendingResolve = false; syncUI(); saveState(); showToast('โหมดเฟรม: ' + f.toUpperCase()); };
+  window.setMode = (m) => { state.mode = m; axisLevel = 0; needsRedraw = true; syncUI(); saveState(); };
+  window.setTiltQuick = (v) => {
+    state.tilt = v; needsRedraw = true; syncUI(); saveState();
+    showToast(v < 0 ? '◀ ชดเชยฝั่งซ้ายไกล' : (v > 0 ? 'ขวาไกล ▶ ชดเชยฝั่งขวา' : '● จอตรง 0° (สมดุลเท่ากัน)'));
+  };
+  window.applyPreset = (name) => {
+    const p = PRESETS[name]; if (!p) return;
+    state.preset = name; Object.assign(state, p); axisLevel = 0; needsRedraw = true; syncUI(); saveState();
+    if (activePanel === 'yt') applyYtFilter(name);
+    if (name === 'ceil') showToast('🛏️ เพดาน 1 ม.: หรี่สบายตา 74% • เช็คช่องลมหลังเครื่องอย่าให้ผ้าบัง!');
+    else if (name === 'tilt') showToast('📐 บิดมุมห้อง: ชดเชยโฟกัสเอียง (กด ◀ซ้ายไกล หรือ ขวาไกล▶)');
+    else if (name === 'eco12') showToast('❄️ โหมดเย็นสุด 12 ชม.: 1-Tap Eco + ≤30 FPS!');
+    else showToast('🔭 ไกล 3–4 ม.: ชัดเต็มจอ 100% + สีแจ่มสบายตา!');
+  };
+  window.startDemo = () => { vid.pause(); seekWrap.style.display = 'none'; sourceType = 'demo'; hasPrevFrame = false; drawDemo720(); needsUpload = true; needsRedraw = true; };
+
+  function loadTrack(idx) {
+    if (!playlist.length) return;
+    trackIdx = (idx + playlist.length) % playlist.length;
+    const f = playlist[trackIdx];
+    if (activeUrl) URL.revokeObjectURL(activeUrl);
+    activeUrl = URL.createObjectURL(f);
+    hasPrevFrame = false; pendingResolve = false; lastArrivalMs = 0; lastMediaTime = -1;
+    if (f.type.startsWith('image/')) {
+      vid.pause(); seekWrap.style.display = 'none';
+      const img = new Image();
+      img.onload = () => { loadedImg = img; sourceType = 'image'; needsUpload = true; needsRedraw = true; };
+      img.src = activeUrl;
+    } else if (f.type.startsWith('audio/')) {
+      sourceType = 'audio'; drawAudio720(f.name); needsUpload = true; needsRedraw = true;
+      vid.src = activeUrl; vid.play().catch(() => {}); seekWrap.style.display = 'flex'; btnPlay.textContent = '⏸ หยุด';
+    } else {
+      sourceType = 'video'; lastVidTime = -1; vidFrameReady = true; axisLevel = 0; srcPeriodMs = 41.67;
+      vid.src = activeUrl; vid.play().catch(() => {}); armRVFC();
+      seekWrap.style.display = 'flex'; btnPlay.textContent = '⏸ หยุด';
+      hideAllUi();
+    }
+  }
+  vid.addEventListener('ended', () => { if (playlist.length > 1) loadTrack(trackIdx + 1); else { vid.currentTime = 0; vid.play().catch(() => {}); } });
+  window.prevTrack = () => loadTrack(trackIdx - 1);
+  window.nextTrack = () => loadTrack(trackIdx + 1);
+  window.togglePlay = () => {
+    if (sourceType !== 'video' && sourceType !== 'audio') return;
+    if (vid.paused) { vid.play().catch(() => {}); btnPlay.textContent = '⏸ หยุด'; showHud(true); }
+    else { vid.pause(); btnPlay.textContent = '▶ เล่น'; showHud(false); }
+  };
+  window.seekBy = (d) => { if (isFinite(vid.duration)) { vid.currentTime = Math.max(0, Math.min(vid.duration, vid.currentTime + d)); hasPrevFrame = false; pendingResolve = false; needsRedraw = true; } };
+  seekBar.addEventListener('input', () => { if (isFinite(vid.duration) && vid.duration > 0) { vid.currentTime = (seekBar.value / 1000) * vid.duration; hasPrevFrame = false; pendingResolve = false; needsRedraw = true; } });
+  document.getElementById('filePick').addEventListener('change', (ev) => {
+    if (!ev.target.files || !ev.target.files.length) return;
+    playlist = Array.from(ev.target.files); openPanel('play'); loadTrack(0);
+  });
+  [
+    ['sSharp','vSharp','sharp',2], ['sVib','vVib','vib',2], ['sMid','vMid','midLift',2],
+    ['sGlare','vGlare','glare',2], ['sPeak','vPeak','peak',2], ['sWarm','vWarm','warm',3], ['sTilt','vTilt','tilt',2]
+  ].forEach(([id, vidId, k, d]) => {
+    document.getElementById(id).addEventListener('input', (ev) => {
+      state[k] = parseFloat(ev.target.value); state.preset = 'custom';
+      document.getElementById(vidId).textContent = state[k].toFixed(d); needsRedraw = true; saveState();
+    });
+  });
+
+  window.recalcAuto = function(applyLive) {
+    const distM = parseFloat(document.getElementById('inDist').value);
+    const keyDeg = parseFloat(document.getElementById('inKey').value);
+    const side = parseInt(document.getElementById('inSide').value, 10);
+    const blk = parseInt(document.getElementById('inBlk').value, 10);
+    const wht = parseInt(document.getElementById('inWht').value, 10);
+    const light = document.getElementById('inLight').value;
+    const wall = document.getElementById('inWall').value;
+    document.getElementById('oDist').textContent = distM.toFixed(1) + ' ม.';
+    document.getElementById('oKey').textContent = keyDeg + '°';
+    document.getElementById('oBlk').textContent = blk + '/63';
+    document.getElementById('oWht').textContent = wht + '/63';
+
+    const widthM = distM / 1.25;
+    const heightM = widthM * 9 / 16;
+    const diagIn = Math.round(Math.sqrt(widthM * widthM + heightM * heightM) / 0.0254);
+    const areaM2 = Math.max(0.25, widthM * heightM);
+    const lux = (250.0 / areaM2) * (wall === 'grey' ? 0.82 : (wall === 'cream' ? 0.94 : 1.0));
+    const warp = Math.cos(keyDeg * Math.PI / 180.0);
+    const lossPct = Math.round((1.0 - warp * warp) * 100);
+    const isClose = distM <= 1.5;
+
+    const farFactor = Math.max(0, Math.min(1, (distM - 1.2) / 2.3));
+    const peak = +(0.76 + farFactor * 0.24).toFixed(2);
+    const glare = +(0.72 - farFactor * 0.27).toFixed(2);
+    const midLift = +(0.04 + farFactor * 0.11 + (light === 'bright' ? 0.02 : 0)).toFixed(2);
+    const lift = +(0.025 + farFactor * 0.020 + (blk / 63.0) * 0.30).toFixed(3);
+    const cont = +(0.08 + farFactor * 0.06 + (light === 'bright' ? 0.02 : 0)).toFixed(2);
+    const vib = +(0.18 + farFactor * 0.10 + (wall === 'grey' ? 0.03 : 0)).toFixed(2);
+    const sharp = +Math.min(0.76, 0.42 + farFactor * 0.22 + (keyDeg > 0 ? 0.06 : 0)).toFixed(2);
+    const deblock = +(0.10 + farFactor * 0.08).toFixed(2);
+    const warm = wall === 'cream' ? (isClose ? 0.04 : 0.015) : (isClose ? 0.075 : 0.045);
+    const tilt = +(side * Math.min(0.95, keyDeg / 25.0)).toFixed(2);
+
+    const hwB = isClose ? 44 : 48;
+    const hwC = isClose ? 46 : 50;
+    const hwS = keyDeg > 15 ? 16 : 13;
+    const hwCol = wall === 'cream' ? 'Standard' : 'Warm';
+
+    const pb = document.getElementById('autoPathBadge');
+    pb.textContent = keyDeg === 0 ? 'DIRECT 1:1 (Zoom 100%)' : `บิดมุม ${keyDeg}° (-${lossPct}% px)`;
+    pb.className = keyDeg === 0 ? 'badge' : (lossPct > 28 ? 'badge hot' : 'badge warn');
+    const lb = document.getElementById('autoLuxBadge');
+    lb.textContent = `${lux.toFixed(0)} lux`; lb.className = isClose ? 'badge warn' : (lux >= 75 ? 'badge' : 'badge warn');
+
+    document.getElementById('resDiag').textContent = `~${diagIn}" (${widthM.toFixed(1)}×${heightM.toFixed(1)} ม.)`;
+    document.getElementById('resLux').textContent = isClose ? `${lux.toFixed(0)} lux (สว่างจัด -> หรี่ ${Math.round(peak*100)}%)` : `${lux.toFixed(0)} lux (ระยะไกล -> ดึงแสงกลาง)`;
+    document.getElementById('resEff').textContent = `${Math.round(1280*warp)}×${Math.round(720*warp)} (Zoom 100%)`;
+    document.getElementById('resFormula').textContent = `สี+${Math.round(vib*100)}% • คม${Math.round(sharp*100)}% • กันแสบตา${Math.round(glare*100)}%`;
+    document.getElementById('resHwMenu').textContent = `B=${hwB} | C=${hwC} | S=${hwS} | ${hwCol} | Zoom=100%`;
+
+    const adv = document.getElementById('autoAdvice');
+    if (isClose) {
+      adv.textContent = '🛏️ ระยะ 1–1.5 ม. (เพดาน/ใกล้): แสงเข้มกว่า 3–4 ม. ถึง 9 เท่า! ระบบหรี่แสงเพดาน + ตัดแสงฟ้าให้อัตโนมัติ และอย่าให้ผ้าบังช่องลมหลังเครื่อง!';
+    } else if (keyDeg >= 15) {
+      adv.textContent = '📐 บิดมุมห้อง: หมุนวงแหวนโฟกัสให้ชัดที่จุด 1/3 ด้านที่ไกลผนังกว่า แล้วเปิดชดเชยเอียง L↔R เพื่อบาลานซ์ทั้งจอ (Zoom คงไว้ 100%)';
+    } else {
+      adv.textContent = '🔭 ระยะไกล 3–4 ม.: กู้แสงกลาง + ปาดบล็อก + สีแจ่มถนอมผิว พร้อมล็อก GPU ≤ 28 MPix/s รันอึด 8–12 ชม./วันสบายๆ';
+    }
+
+    const cc = document.getElementById('autoCurveCanvas'), c2 = cc.getContext('2d');
+    const cw = cc.width, ch = cc.height;
+    c2.clearRect(0, 0, cw, ch);
+    c2.fillStyle = 'rgba(239,68,68,0.16)';
+    c2.fillRect(0, 0, (blk / 63) * cw, ch); c2.fillRect((wht / 63) * cw, 0, cw - (wht / 63) * cw, ch);
+    c2.strokeStyle = 'rgba(148,163,184,0.4)'; c2.beginPath(); c2.moveTo(0, ch - 2); c2.lineTo(cw, 2); c2.stroke();
+    c2.strokeStyle = isClose ? '#f59e0b' : '#22c55e'; c2.lineWidth = 2.5; c2.beginPath();
+    for (let k = 0; k <= 63; k++) {
+      const x = k / 63, inv = 1 - x;
+      let y = Math.max(0, Math.min(1, x + (lift * 4.5) * x * inv * inv * inv + (midLift * 2.2) * x * inv * inv));
+      y = y + (y * y * (3 - 2 * y) - y) * cont;
+      const hi = Math.max(0, y - 0.74);
+      y = Math.max(0, Math.min(1, (y - hi * hi * glare) * peak));
+      const mp = k === 0 ? 0 : (blk / 63 + y * ((wht - blk) / 63));
+      const px = (k / 63) * cw, py = ch - 2 - (Math.round(mp * 63) / 63) * (ch - 4);
+      if (k === 0) c2.moveTo(px, py); else c2.lineTo(px, py);
+    }
+    c2.stroke();
+
+    if (applyLive) {
+      state.sharp = sharp; state.deblock = deblock; state.lift = lift; state.midLift = midLift;
+      state.cont = cont; state.vib = vib; state.glare = glare; state.peak = peak;
+      state.warm = warm; state.tilt = tilt; state.blk = blk; state.wht = wht;
+      state.useBayer = keyDeg === 0 ? 1 : 0;
+      state.preset = isClose ? 'ceil' : (keyDeg > 0 ? 'tilt' : 'far');
+      syncUI(); saveState(); needsRedraw = true;
+    }
+    try { localStorage.setItem('projector_marathon_inputs_v1', JSON.stringify({ distM, keyDeg, side, blk, wht, light, wall })); } catch (_) {}
+  };
+
+  const cCanvas = document.getElementById('calCanvas'), cCtx = cCanvas.getContext('2d');
+  const NOTES = [
+    '1/5 เช็คโฟกัสเอียง ซ้าย↔กลาง↔ขวา (Zoom ต้อง 100% เห็นกรอบฟ้าครบ 4 ด้าน)',
+    '2/5 เช็คตัวหนังสือคนแก่ & ซับไตเติ้ล: ต้องอ่านชัดเต็มจอ ไม่แสบตา ไม่เห็นขอบขาวปลอม',
+    '3/5 เช็คสีแจ่มถนอมผิว & ตัดแสงฟ้า: สีต้นไม้/ฟ้าสดใส แต่สีผิวยังเป็นธรรมชาติ',
+    '4/5 จุดดำ 0..14/63 + จุดขาว 49..63/63 (ตั้ง Brightness 46–50 / Contrast 48–52)',
+    '5/5 ตรวจ 6-bit Dither: แถบล่างต้องไล่เฉดเนียนกว่าแถบกลาง'
+  ];
+  let calIdx = 0;
+  function drawCal(idx) {
+    const W = 1280, H = 720; cCtx.fillStyle = '#0a0c10'; cCtx.fillRect(0, 0, W, H);
+    document.getElementById('calNote').textContent = NOTES[idx];
+    if (idx === 0) {
+      cCtx.strokeStyle = '#00e5ff'; cCtx.lineWidth = 3; cCtx.strokeRect(2, 2, W - 4, H - 4);
+      [180, 640, 1100].forEach((cx, i) => {
+        cCtx.strokeStyle = '#fff'; cCtx.lineWidth = 2;
+        for (let r = 16; r <= 96; r += 16) { cCtx.beginPath(); cCtx.arc(cx, 280, r, 0, Math.PI * 2); cCtx.stroke(); }
+        cCtx.fillStyle = '#fde047'; cCtx.font = 'bold 34px sans-serif'; cCtx.textAlign = 'center';
+        cCtx.fillText(i === 0 ? 'ซ้าย (LEFT)' : (i === 1 ? 'กลาง (CENTER)' : 'ขวา (RIGHT)'), cx, 430);
+        cCtx.fillStyle = '#e2e8f0'; cCtx.font = 'bold 24px sans-serif';
+        cCtx.fillText('ตัวอักษรเช็คโฟกัส 1234', cx, 476);
+      });
+      cCtx.fillStyle = '#7dd3fc'; cCtx.font = 'bold 22px sans-serif'; cCtx.textAlign = 'center';
+      cCtx.fillText('เวลาบิดมุมห้อง: หมุนโฟกัสให้คมที่ 1/3 ด้านไกล แล้วกดปุ่ม ◀ซ้ายไกล / ขวาไกล▶ ในเครื่องเล่น', 640, 585);
+      cCtx.textAlign = 'left';
+    } else if (idx === 1) {
+      cCtx.fillStyle = '#111827'; cCtx.fillRect(0, 0, W, 240);
+      cCtx.fillStyle = '#4b5563'; cCtx.fillRect(0, 240, W, 240);
+      cCtx.fillStyle = '#e5e7eb'; cCtx.fillRect(0, 480, W, 240);
+      cCtx.fillStyle = '#f8fafc'; cCtx.font = 'bold 46px sans-serif';
+      cCtx.fillText('พื้นมืด: อ่านสบายตา ชัดคมทั้งจอ ไม่ต้องซูม', 60, 110);
+      cCtx.font = 'bold 28px sans-serif'; cCtx.fillStyle = '#fde047';
+      cCtx.fillText('ซับไตเติ้ลสีเหลืองนวล • ตัวหนังสือขนาดกลาง 0123456789', 60, 175);
+      cCtx.fillStyle = '#ffffff'; cCtx.font = 'bold 42px sans-serif';
+      cCtx.fillText('พื้นเทากลาง: ตั้ง Sharpness บอร์ด 12–16 เพื่อไม่ให้มีขอบขาว', 60, 355);
+      cCtx.fillStyle = '#111827'; cCtx.font = 'bold 42px sans-serif';
+      cCtx.fillText('พื้นสว่าง: ถ้าแสบตาให้ลด Brightness หรือกดโหมด เพดาน 1 ม.', 60, 585);
+    } else if (idx === 2) {
+      cCtx.fillStyle = '#14171f'; cCtx.fillRect(0, 0, W, H);
+      [36, 82, 130, 178, 222, 248].forEach((v, i) => { cCtx.fillStyle = `rgb(${v},${v},${v})`; cCtx.fillRect(48 + i * 198, 76, 184, 135); });
+      ['#f2d1be','#dfa986','#c5855d','#8c5425','#3b8e4c','#2e7bb8','#d9534f'].forEach((col, i) => {
+        cCtx.fillStyle = col; cCtx.fillRect(48 + i * 170, 255, 156, 220);
+      });
+      cCtx.fillStyle = '#e2e8f0'; cCtx.font = 'bold 24px sans-serif';
+      cCtx.fillText('แถบบน: เทาต้องไม่ติดฟ้า (ตั้ง Warm)   |   แถบล่าง: สีผิวธรรมชาติ + เขียว/ฟ้า/แดง สดแจ่มไม่แสบตา', 54, 548);
+    } else if (idx === 3) {
+      cCtx.fillStyle = '#000'; cCtx.fillRect(0, 0, W, H);
+      for (let k = 0; k < 15; k++) {
+        const v = Math.round(k * 255 / 63), bx = 40 + k * 80;
+        cCtx.fillStyle = `rgb(${v},${v},${v})`; cCtx.fillRect(bx, 84, 74, 190);
+        cCtx.strokeStyle = '#222'; cCtx.strokeRect(bx, 84, 74, 190);
+        cCtx.fillStyle = '#94a3b8'; cCtx.font = '14px monospace'; cCtx.fillText(`${k}/63`, bx + 14, 296);
+        const kw = 49 + k, vw = Math.round(kw * 255 / 63);
+        cCtx.fillStyle = `rgb(${vw},${vw},${vw})`; cCtx.fillRect(bx, 390, 74, 190);
+        cCtx.strokeStyle = '#64748b'; cCtx.strokeRect(bx, 390, 74, 190);
+        cCtx.fillStyle = '#cbd5e1'; cCtx.fillText(`${kw}/63`, bx + 14, 602);
+      }
+    } else {
+      const id = cCtx.createImageData(1200, 130), d = id.data, B4 = [[0,8,2,10],[12,4,14,6],[3,11,1,9],[15,7,13,5]];
+      const g = cCtx.createLinearGradient(40, 0, 1240, 0); g.addColorStop(0, '#000'); g.addColorStop(1, 'rgb(128,128,128)');
+      cCtx.fillStyle = g; cCtx.fillRect(40, 82, 1200, 130);
+      for (let y = 0; y < 130; y++) for (let x = 0; x < 1200; x++) {
+        const v = Math.round(Math.floor((x / 1199) * (128 / 255) * 63) * 255 / 63), i = (y * 1200 + x) * 4;
+        d[i] = d[i+1] = d[i+2] = v; d[i+3] = 255;
+      }
+      cCtx.putImageData(id, 40, 270);
+      for (let y = 0; y < 130; y++) for (let x = 0; x < 1200; x++) {
+        const th = (B4[y & 3][x & 3] + 0.5) / 16 - 0.5;
+        const v = Math.round(Math.max(0, Math.min(63, Math.floor((x / 1199) * (128 / 255) * 63 + th + 0.5))) * 255 / 63), i = (y * 1200 + x) * 4;
+        d[i] = d[i+1] = d[i+2] = v; d[i+3] = 255;
+      }
+      cCtx.putImageData(id, 40, 458);
+    }
+  }
+  window.openCal = (i) => { calIdx = i; openPanel('cal'); drawCal(calIdx); };
+  window.stepCal = (d) => { calIdx = (calIdx + d + NOTES.length) % NOTES.length; drawCal(calIdx); };
+  window.closeCal = () => { if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); openPanel('idle'); };
+
+  window.runWifiTest = async function() {
+    const msg = document.getElementById('diagMsg'), badge = document.getElementById('wifiBadge');
+    msg.textContent = 'กำลังยิงวัดท่อ Wi-Fi 10 รอบ...';
+    const rtts = [];
+    for (let i = 0; i < 10; i++) {
+      const t0 = performance.now();
+      try { await fetch('https://1.1.1.1/cdn-cgi/trace?r=' + Math.random(), { mode: 'no-cors', cache: 'no-store' }); rtts.push(performance.now() - t0); } catch (_) {}
+    }
+    if (rtts.length < 3) { badge.textContent = 'OFFLINE'; badge.className = 'badge hot'; msg.textContent = 'ไม่พบเน็ต'; return; }
+    rtts.sort((a, b) => a - b);
+    const t = rtts.slice(0, rtts.length - 1);
+    const avg = t.reduce((a, b) => a + b, 0) / t.length, jit = Math.max(...t) - Math.min(...t);
+    document.getElementById('wAvg').textContent = avg.toFixed(0);
+    document.getElementById('wJit').textContent = jit.toFixed(0);
+    badge.textContent = jit <= 25 ? 'นิ่งมาก' : (jit <= 60 ? 'พอใช้' : 'แกว่งสูง!');
+    badge.className = jit <= 25 ? 'badge' : (jit <= 60 ? 'badge warn' : 'badge hot');
+    msg.textContent = jit <= 25 ? 'ท่อ Wi-Fi นิ่งกริบ เปิดดูยาว 12 ชม. สบาย!' : 'Jitter สูง — ลองปิด Bluetooth หลังส่งไฟล์เสร็จ หรือย้ายไป 5GHz';
+  };
+  window.run5sBench = function() {
+    const msg = document.getElementById('diagMsg'); msg.textContent = 'กำลังวัด Mini-Spike 5 วินาที...';
+    const dts = []; let last = performance.now(); const s0 = last;
+    function step(now) {
+      const dt = now - last; last = now;
+      if (dt > 0 && dt < 250) dts.push(dt);
+      if (now - s0 < 5000) requestAnimationFrame(step);
+      else {
+        const spk = Math.max(...dts, 0), cnt = dts.filter(x => x > 24).length;
+        const avg = dts.reduce((a, b) => a + b, 0) / Math.max(1, dts.length);
+        document.getElementById('bSpk').textContent = spk.toFixed(0);
+        msg.textContent = `ผล 5 วิ: ${Math.round(1000/avg)} FPS | avg ${avg.toFixed(1)}ms | max spike ${spk.toFixed(1)}ms (${cnt} spikes)`;
+      }
+    }
+    requestAnimationFrame(step);
+  };
+
+  try {
+    const sv = JSON.parse(localStorage.getItem('projector_marathon_inputs_v1') || 'null');
+    if (sv) {
+      if (sv.distM) document.getElementById('inDist').value = sv.distM;
+      if (sv.keyDeg !== undefined) document.getElementById('inKey').value = sv.keyDeg;
+      if (sv.side !== undefined) document.getElementById('inSide').value = sv.side;
+      if (sv.blk !== undefined) document.getElementById('inBlk').value = sv.blk;
+      if (sv.wht !== undefined) document.getElementById('inWht').value = sv.wht;
+      if (sv.light) document.getElementById('inLight').value = sv.light;
+      if (sv.wall) document.getElementById('inWall').value = sv.wall;
+    }
+  } catch (_) {}
+
+  window.addEventListener('keydown', (e) => {
+    if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT')) return;
+    if (activePanel === 'cal') {
+      if (e.key === 'ArrowRight') stepCal(1);
+      else if (e.key === 'ArrowLeft') stepCal(-1);
+      else if (e.key === 'Escape' || e.key === 'Backspace') closeCal();
+      return;
+    }
+    const hudH = document.getElementById('hud').classList.contains('hidden');
+    if (e.key === '1') applyPreset('far');
+    else if (e.key === '2') applyPreset('tilt');
+    else if (e.key === '3') applyPreset('ceil');
+    else if (e.key === '4') applyPreset('eco12');
+    else if (e.key === 'h' || e.key === 'H') toggleHud();
+    else if (e.key === 'f' || e.key === 'F') goFullscreen();
+    else if (activePanel === 'play' && (e.key === ' ' || (e.key === 'Enter' && hudH))) { e.preventDefault(); togglePlay(); }
+    else if (activePanel === 'play' && e.key === 'ArrowRight' && hudH) seekBy(10);
+    else if (activePanel === 'play' && e.key === 'ArrowLeft' && hudH) seekBy(-10);
+  });
+
+  recalcAuto(false);
+  syncUI();
+  openPanel('idle');
+  requestAnimationFrame(render);
+}
+})();
+</script>
+</body>
+</html>
